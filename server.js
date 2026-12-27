@@ -68,8 +68,21 @@ const mimeByExt = {
 
 const TEXT_EXTS = new Set(['.js', '.mjs', '.css', '.html', '.json', '.svg', '.txt']);
 
-function rewriteS3Urls(text) {
-  return text.split(S3_V_PREFIX).join('/static/v/');
+const URL_SHIM_SCRIPT =
+  '<script>(function(){var U=window.URL;function W(u,b){if(arguments.length<2||b===undefined)return new U(u);if(typeof b==="string"&&b[0]==="/"&&b[1]!=="/")return new U(u,new U(b,location.origin).href);return new U(u,b)}W.prototype=U.prototype;Object.setPrototypeOf(W,U);window.URL=W})();</script>';
+
+function rewriteS3Urls(text, ext = '') {
+  let out = text.split(S3_V_PREFIX).join('/static/v/');
+  if (ext === '.js' || ext === '.mjs') {
+    out = out.replace(
+      /(new\s+URL\([^,()]+,\s*)(["'`])\/static\/v\//g,
+      '$1location.origin+$2/static/v/'
+    );
+  }
+  if (ext === '.html' && !out.includes('window.URL=W')) {
+    out = out.replace(/<head([^>]*)>/i, `<head$1>${URL_SHIM_SCRIPT}`);
+  }
+  return out;
 }
 
 // Bounded in-memory cache so repeated loads of JS/CSS/GLB/audio are instant
@@ -138,7 +151,7 @@ async function sendProxiedAsset(req, res, cacheKey, upstreamUrl, localFallbackPa
         mimeByExt[ext] || upstream.headers.get('content-type') || 'application/octet-stream';
       const rawBuf = Buffer.from(await upstream.arrayBuffer());
       const finalBuf = isText
-        ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8')), 'utf8')
+        ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8'), ext), 'utf8')
         : rawBuf;
 
       if (upstream.status === 200 && !rangeHeader) {
@@ -176,7 +189,7 @@ function sendLocalFile(res, filePath, ext, isText) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (isText) {
     const content = fs.readFileSync(filePath, 'utf8');
-    return res.send(rewriteS3Urls(content));
+    return res.send(rewriteS3Urls(content, ext));
   }
   return res.sendFile(filePath);
 }
@@ -368,7 +381,7 @@ async function proxySiteRoute(req, res, routePath, cacheTtl = 300) {
       : mimeByExt[ext] || upstream.headers.get('content-type') || 'application/octet-stream';
     const rawBuf = Buffer.from(await upstream.arrayBuffer());
     const finalBuf = isText
-      ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8')), 'utf8')
+      ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8'), isHtml ? '.html' : ext), 'utf8')
       : rawBuf;
 
     if (cacheTtl > 0 && upstream.status === 200) {
