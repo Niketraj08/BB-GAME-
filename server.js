@@ -1,4 +1,6 @@
 import express from 'express';
+import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,61 +11,260 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+const SITE_ORIGIN = 'https://bbgame.live';
+const S3_ORIGIN = 'https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com';
+const S3_V_PREFIX = `${S3_ORIGIN}/v/`;
+const DEFAULT_VERSION = 'd15dbc2d88aa';
+
 const siteDir = path.join(__dirname, 'bbgame.live');
-const staticDir = path.join(
+const localStaticDir = path.join(
   __dirname,
   'bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com',
   'v',
-  'd15dbc2d88aa'
+  DEFAULT_VERSION
 );
 
-// Load initial rooms snapshot from the imported mirror (sanitize wrapped lines inside JSON)
-let roomsSnapshot = { rooms: [] };
+// Load fallback rooms snapshot from the imported mirror
+let roomsFallback = { rooms: [] };
 try {
   const rawRooms = fs
     .readFileSync(path.join(siteDir, 'api', 'rooms.html'), 'utf8')
     .replace(/\r?\n/g, ' ');
   const parsed = JSON.parse(rawRooms);
   if (Array.isArray(parsed.rooms)) {
-    roomsSnapshot = parsed;
+    roomsFallback = parsed;
   }
 } catch (err) {
-  console.warn('[BB20] Could not parse rooms snapshot:', err.message);
+  console.warn('[BB20] Could not parse fallback rooms snapshot:', err.message);
+}
+
+const mimeByExt = {
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
+  '.hdr': 'application/octet-stream',
+  '.ktx2': 'application/octet-stream',
+  '.wasm': 'application/wasm',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const TEXT_EXTS = new Set(['.js', '.mjs', '.css', '.html', '.json', '.svg', '.txt']);
+
+function rewriteS3Urls(text) {
+  return text.split(S3_V_PREFIX).join('/static/v/');
+}
+
+// Bounded in-memory cache so repeated loads of JS/CSS/GLB/audio are instant
+const cache = new Map();
+const MAX_CACHE_BYTES = 160 * 1024 * 1024;
+const MAX_ITEM_BYTES = 24 * 1024 * 1024;
+let cachedBytes = 0;
+
+function cacheSet(key, entry) {
+  if (entry.buffer.length > MAX_ITEM_BYTES) return;
+  if (cache.has(key)) {
+    cachedBytes -= cache.get(key).buffer.length;
+    cache.delete(key);
+  }
+  while (cachedBytes + entry.buffer.length > MAX_CACHE_BYTES && cache.size > 0) {
+    const oldestKey = cache.keys().next().value;
+    cachedBytes -= cache.get(oldestKey).buffer.length;
+    cache.delete(oldestKey);
+  }
+  cache.set(key, entry);
+  cachedBytes += entry.buffer.length;
+}
+
+function safeRelPath(p) {
+  const cleaned = p.replace(/^\/+/, '');
+  if (!cleaned || cleaned.includes('..') || cleaned.includes('\0') || cleaned.includes('\\')) {
+    return null;
+  }
+  return cleaned;
+}
+
+async function fetchUpstream(url, timeoutMs = 25000, extraHeaders = {}) {
+  const res = await fetch(url, {
+    headers: {
+      Origin: SITE_ORIGIN,
+      Referer: `${SITE_ORIGIN}/`,
+      ...extraHeaders,
+    },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  return res;
+}
+
+async function sendProxiedAsset(req, res, cacheKey, upstreamUrl, localFallbackPath = null, cacheTtl = 86400) {
+  const ext = path.extname(upstreamUrl.split('?')[0]).toLowerCase();
+  const isText = TEXT_EXTS.has(ext);
+  const rangeHeader = req.headers.range;
+
+  // Serve from cache (only for non-range requests)
+  if (!rangeHeader && cache.has(cacheKey)) {
+    const entry = cache.get(cacheKey);
+    res.setHeader('Content-Type', entry.contentType);
+    res.setHeader('Cache-Control', `public, max-age=${cacheTtl}`);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(entry.buffer);
+  }
+
+  try {
+    const upstream = await fetchUpstream(
+      upstreamUrl,
+      25000,
+      rangeHeader ? { Range: rangeHeader } : {}
+    );
+    if (upstream.ok || upstream.status === 206) {
+      const contentType =
+        mimeByExt[ext] || upstream.headers.get('content-type') || 'application/octet-stream';
+      const rawBuf = Buffer.from(await upstream.arrayBuffer());
+      const finalBuf = isText
+        ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8')), 'utf8')
+        : rawBuf;
+
+      if (upstream.status === 200 && !rangeHeader) {
+        cacheSet(cacheKey, { buffer: finalBuf, contentType });
+      }
+
+      res.status(upstream.status);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', `public, max-age=${cacheTtl}`);
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      const contentRange = upstream.headers.get('content-range');
+      if (contentRange) res.setHeader('Content-Range', contentRange);
+      const acceptRanges = upstream.headers.get('accept-ranges');
+      if (acceptRanges) res.setHeader('Accept-Ranges', acceptRanges);
+      return res.send(finalBuf);
+    }
+
+    // If upstream returned 403/404 and we have a local fallback, use it
+    if (localFallbackPath && fs.existsSync(localFallbackPath)) {
+      return sendLocalFile(res, localFallbackPath, ext, isText);
+    }
+    return res.status(upstream.status).end();
+  } catch (err) {
+    if (localFallbackPath && fs.existsSync(localFallbackPath)) {
+      return sendLocalFile(res, localFallbackPath, ext, isText);
+    }
+    console.warn('[BB20] Asset proxy failed:', upstreamUrl, err.message);
+    return res.status(502).end();
+  }
+}
+
+function sendLocalFile(res, filePath, ext, isText) {
+  const contentType = mimeByExt[ext] || 'application/octet-stream';
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (isText) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    return res.send(rewriteS3Urls(content));
+  }
+  return res.sendFile(filePath);
 }
 
 const app = express();
 app.use(express.json());
 
-// Static bundle assets (repaired JS, CSS, fonts, title art, cast art)
-app.use('/static/v/d15dbc2d88aa', express.static(staticDir));
+// 1. Same-origin proxy for ALL versioned S3 static bundle files (JS, CSS, GLB, bakes, HDR, audio, fonts).
+//    Prefers the clean upstream S3 files (zero beautifier corruption) with local fallback, and rewrites
+//    all S3 URLs inside JS/CSS/JSON/SVG to /static/v/ so the browser hits zero CORS errors.
+app.get(/^\/static\/v\/([a-zA-Z0-9_-]+)\/(.+)$/, async (req, res) => {
+  const version = req.params[0];
+  const rel = safeRelPath(req.params[1]);
+  if (!rel) return res.status(400).end();
 
-// Site-level static files (mobile-viewport.js, game-manifest.json, assets)
-app.use(
-  '/assets',
-  express.static(path.join(siteDir, 'assets')),
-  express.static(path.join(staticDir, 'assets'))
-);
-app.get('/mobile-viewport.js', (_req, res) => {
-  res.sendFile(path.join(siteDir, 'mobile-viewport.js'));
+  const upstreamUrl = `${S3_V_PREFIX}${version}/${rel}`;
+  const localFallback =
+    version === DEFAULT_VERSION ? path.join(localStaticDir, rel) : null;
+  await sendProxiedAsset(req, res, `s3:${version}:${rel}`, upstreamUrl, localFallback, 86400);
 });
-app.get('/game-manifest.json', (_req, res) => {
-  res.sendFile(path.join(siteDir, 'game-manifest.json'));
+
+// 2. Site-level API endpoints (live proxy with safe offline fallbacks)
+app.get('/api/rooms', async (_req, res) => {
+  try {
+    const upstream = await fetchUpstream(`${SITE_ORIGIN}/api/rooms`, 6000);
+    if (upstream.ok) {
+      const data = await upstream.json();
+      return res.json(data);
+    }
+  } catch {
+    // Fall back to imported snapshot
+  }
+  res.json(roomsFallback);
 });
-app.get('/arrival-v1.json', (_req, res) => {
+
+app.get('/api/match-games', async (_req, res) => {
+  try {
+    const upstream = await fetchUpstream(`${SITE_ORIGIN}/api/match-games`, 5000);
+    if (upstream.ok) return res.json(await upstream.json());
+  } catch {
+    // Fallback
+  }
+  res.json({
+    games: ['nazar', 'bombtag', 'mitti', 'hatking', 'summit', 'stones', 'standoff', 'lightsout', 'kursi'],
+  });
+});
+
+app.get('/api/cast-version', async (_req, res) => {
+  try {
+    const upstream = await fetchUpstream(`${SITE_ORIGIN}/api/cast-version`, 5000);
+    if (upstream.ok) return res.json(await upstream.json());
+  } catch {
+    // Fallback
+  }
+  res.json({ version: 'v2' });
+});
+
+app.get('/arrival-v1.json', async (_req, res) => {
+  try {
+    const upstream = await fetchUpstream(`${SITE_ORIGIN}/arrival-v1.json`, 4000);
+    if (upstream.ok) return res.json(await upstream.json());
+  } catch {
+    // Fallback
+  }
   res.json({ hold: false, stamp: Math.floor(Date.now() / 1000) });
 });
 
-// Stubbed API routes matching the client bundle expectations
-app.get('/api/rooms', (_req, res) => {
-  res.json(roomsSnapshot);
-});
-
 app.get('/api/social', (_req, res) => {
+  // Disable Google Sign-In button on non-bbgame.live origin so GSI never errors
   res.json({ me: null, google: false });
 });
 
-app.get('/api/social/leaderboard', (req, res) => {
+app.get('/api/social/leaderboard', async (req, res) => {
   const scope = req.query.scope === 'friends' ? 'friends' : 'global';
+  const page = encodeURIComponent(String(req.query.page || '1'));
+  if (scope === 'global') {
+    try {
+      const upstream = await fetchUpstream(
+        `${SITE_ORIGIN}/api/social/leaderboard?scope=global&page=${page}`,
+        6000
+      );
+      if (upstream.ok) {
+        return res.json(await upstream.json());
+      }
+    } catch {
+      // Fallback
+    }
+  }
   res.json({
     rows: [],
     me: null,
@@ -90,28 +291,185 @@ app.get(/^\/api\/social\/chat-/, (_req, res) => {
 });
 
 app.post(/^\/api\/social(\/|$)/, (_req, res) => {
-  res.status(501).json({ error: 'Online player service is unavailable in this local snapshot.' });
-});
-
-app.get('/api/match-games', (_req, res) => {
-  res.json({});
+  res.status(501).json({ error: 'Sign-in is only available on bbgame.live. You can play as Guest!' });
 });
 
 app.all(/^\/api\/activity\//, (_req, res) => {
   res.json({ ok: true });
 });
 
-// Serve main HTML for root and client routes
-app.use((req, res) => {
+// 3. Local site files with live fallback
+app.get('/mobile-viewport.js', (_req, res) => {
+  res.sendFile(path.join(siteDir, 'mobile-viewport.js'));
+});
+
+app.get('/game-manifest.json', (_req, res) => {
+  res.sendFile(path.join(siteDir, 'game-manifest.json'));
+});
+
+app.get('/house-host.json', (_req, res) => {
+  res.status(404).end();
+});
+
+// 4. Assets: check local mirror first, then bbgame.live, then S3 assets
+app.use('/assets', express.static(path.join(siteDir, 'assets')));
+app.use('/assets', express.static(path.join(localStaticDir, 'assets')));
+app.get(/^\/assets\/(.+)$/, async (req, res) => {
+  const rel = safeRelPath(req.params[0]);
+  if (!rel) return res.status(400).end();
+  const s3Url = `${S3_V_PREFIX}${DEFAULT_VERSION}/assets/${rel}`;
+  const siteUrl = `${SITE_ORIGIN}/assets/${rel}`;
+  const cacheKey = `assets:${rel}`;
+  if (cache.has(cacheKey)) {
+    const entry = cache.get(cacheKey);
+    res.setHeader('Content-Type', entry.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(entry.buffer);
+  }
+  try {
+    const s3Res = await fetchUpstream(s3Url, 15000);
+    if (s3Res.ok) {
+      return sendProxiedAsset(req, res, cacheKey, s3Url, null, 86400);
+    }
+  } catch {
+    // try siteUrl
+  }
+  return sendProxiedAsset(req, res, cacheKey, siteUrl, null, 86400);
+});
+
+// 5. Proxy site HTML sub-apps & static files from bbgame.live (Chained Together /ascent,
+//    deathmatch CSS/JS/GLB, mic worklets, shared CSS, how-to-play, etc.)
+async function proxySiteRoute(req, res, routePath, cacheTtl = 300) {
+  const upstreamUrl = `${SITE_ORIGIN}${routePath}`;
+  const ext = path.extname(routePath.split('?')[0]).toLowerCase();
+  const isHtml = !ext || ext === '.html';
+  const isText = isHtml || TEXT_EXTS.has(ext);
+  const cacheKey = `site:${routePath}`;
+
+  if (cache.has(cacheKey) && cacheTtl > 0) {
+    const entry = cache.get(cacheKey);
+    res.setHeader('Content-Type', entry.contentType);
+    res.setHeader('Cache-Control', `public, max-age=${cacheTtl}`);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(entry.buffer);
+  }
+
+  try {
+    const upstream = await fetchUpstream(upstreamUrl, 20000);
+    if (!upstream.ok) {
+      if (isHtml && fs.existsSync(path.join(siteDir, 'index.html'))) {
+        return sendLocalFile(res, path.join(siteDir, 'index.html'), '.html', true);
+      }
+      return res.status(upstream.status).end();
+    }
+    const contentType = isHtml
+      ? 'text/html; charset=utf-8'
+      : mimeByExt[ext] || upstream.headers.get('content-type') || 'application/octet-stream';
+    const rawBuf = Buffer.from(await upstream.arrayBuffer());
+    const finalBuf = isText
+      ? Buffer.from(rewriteS3Urls(rawBuf.toString('utf8')), 'utf8')
+      : rawBuf;
+
+    if (cacheTtl > 0 && upstream.status === 200) {
+      cacheSet(cacheKey, { buffer: finalBuf, contentType });
+    }
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', `public, max-age=${cacheTtl}`);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(finalBuf);
+  } catch (err) {
+    if (isHtml && fs.existsSync(path.join(siteDir, 'index.html'))) {
+      return sendLocalFile(res, path.join(siteDir, 'index.html'), '.html', true);
+    }
+    console.warn('[BB20] Site proxy failed:', upstreamUrl, err.message);
+    return res.status(502).end();
+  }
+}
+
+app.get(['/', '/index.html'], async (req, res) => {
+  await proxySiteRoute(req, res, '/', 60);
+});
+
+app.use(async (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'Not found' });
   }
-  if (req.path.endsWith('.js') || req.path.endsWith('.css') || req.path.endsWith('.png') || req.path.endsWith('.webp') || req.path.endsWith('.jpg') || req.path.endsWith('.woff2')) {
-    return res.status(404).end();
-  }
-  res.sendFile(path.join(siteDir, 'index.html'));
+  const ext = path.extname(req.path).toLowerCase();
+  const isAsset = Boolean(ext);
+  await proxySiteRoute(req, res, req.originalUrl, isAsset ? 86400 : 120);
 });
 
-app.listen(PORT, HOST, () => {
+// 6. Pure Node.js WebSocket tunnel for live multiplayer (/house, /house/dialogue, /ascent*, etc.)
+const server = http.createServer(app);
+
+server.on('upgrade', (req, clientSocket, head) => {
+  const upstreamUrl = req.url || '/house';
+  const forwardHeaders = {
+    Host: 'bbgame.live',
+    Origin: SITE_ORIGIN,
+    Connection: 'Upgrade',
+    Upgrade: req.headers.upgrade || 'websocket',
+    'Sec-WebSocket-Key': req.headers['sec-websocket-key'],
+    'Sec-WebSocket-Version': req.headers['sec-websocket-version'] || '13',
+  };
+  if (req.headers['sec-websocket-protocol']) {
+    forwardHeaders['Sec-WebSocket-Protocol'] = req.headers['sec-websocket-protocol'];
+  }
+  if (req.headers['sec-websocket-extensions']) {
+    forwardHeaders['Sec-WebSocket-Extensions'] = req.headers['sec-websocket-extensions'];
+  }
+
+  const proxyReq = https.request({
+    hostname: 'bbgame.live',
+    port: 443,
+    path: upstreamUrl,
+    method: 'GET',
+    headers: forwardHeaders,
+  });
+
+  proxyReq.on('upgrade', (proxyRes, upstreamSocket, upstreamHead) => {
+    let rawResponse = `HTTP/1.1 ${proxyRes.statusCode || 101} ${proxyRes.statusMessage || 'Switching Protocols'}\r\n`;
+    for (let i = 0; i < proxyRes.rawHeaders.length; i += 2) {
+      rawResponse += `${proxyRes.rawHeaders[i]}: ${proxyRes.rawHeaders[i + 1]}\r\n`;
+    }
+    rawResponse += '\r\n';
+    clientSocket.write(rawResponse);
+    if (upstreamHead && upstreamHead.length > 0) clientSocket.write(upstreamHead);
+    if (head && head.length > 0) upstreamSocket.write(head);
+
+    upstreamSocket.pipe(clientSocket);
+    clientSocket.pipe(upstreamSocket);
+
+    const teardown = () => {
+      upstreamSocket.destroy();
+      clientSocket.destroy();
+    };
+    upstreamSocket.on('error', teardown);
+    clientSocket.on('error', teardown);
+    upstreamSocket.on('close', () => clientSocket.end());
+    clientSocket.on('close', () => upstreamSocket.end());
+  });
+
+  proxyReq.on('response', (proxyRes) => {
+    if (!clientSocket.destroyed) {
+      clientSocket.write(
+        `HTTP/1.1 ${proxyRes.statusCode || 502} ${proxyRes.statusMessage || 'Bad Gateway'}\r\nConnection: close\r\n\r\n`
+      );
+      clientSocket.destroy();
+    }
+  });
+
+  proxyReq.on('error', (err) => {
+    console.warn('[BB20] WS proxy error:', upstreamUrl, err.message);
+    if (!clientSocket.destroyed) {
+      clientSocket.destroy();
+    }
+  });
+
+  proxyReq.end();
+});
+
+server.listen(PORT, HOST, () => {
   console.log(`Bigg Boss 20 Game running on http://${HOST}:${PORT}`);
 });
