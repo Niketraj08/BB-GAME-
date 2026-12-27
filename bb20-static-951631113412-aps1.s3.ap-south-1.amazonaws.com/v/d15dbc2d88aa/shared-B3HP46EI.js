@@ -18,7 +18,7 @@ var entries = [
     ["manish", "Manish Goel", "Actor", "kurta", "short", "#e7e0cb", "#907b67", "#48453f", "#c98964", 1.03],
     ["nakul", "Nakul Dhull", "Creator", "shirt", "curly", "#ece7dd", "#9b8b70", "#39383a", "#c29377", 1.04]
 ];
-var dialogueName = id => id === "scout" ? "Scout" : id === "gullu" ? "Gullu" : cast.find(person => person.id === id) ? .name ? ? "Housemate";
+var dialogueName = id => id === "scout" ? "Scout" : id === "gullu" ? "Gullu" : cast.find(person => person.id === id) ?.name ?? "Housemate";
 
 function dialogueText(text) {
     return text.replace(/\b(?:Tanmay(?: Singh)?|Scout ?OP)\b/gi, "Scout").replace(/\bKushal(?: Tanwar)?\b/gi, "Gullu").replace(/तन्मय(?: सिंह)?|तनमय(?: सिंह)?|स्काउट ?ओपी/g, "Scout").replace(/कुशल (?:तंवर|तनवर)/g, "Gullu")

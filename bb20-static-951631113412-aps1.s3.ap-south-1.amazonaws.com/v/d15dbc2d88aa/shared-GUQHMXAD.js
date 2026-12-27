@@ -30,7 +30,7 @@ function releaseOrientation() {
     if (locked || lockPending) {
         generation++;
         try {
-            screen.orientation ? .unlock()
+            screen.orientation ?.unlock()
         } catch {}
     }
     locked = lockPending = false
@@ -40,7 +40,7 @@ async function setPhoneOrientation(value) {
     orientationMessage = "";
     if (!mobile() || value === "auto" || !(active() || appWindow())) {
         releaseOrientation()
-    } else if (!screen.orientation ? .lock) {
+    } else if (!screen.orientation ?.lock) {
         orientationMessage = "Turn your phone sideways with system auto-rotate enabled."
     } else if (!locked && !lockPending) {
         const request = ++generation;
@@ -301,13 +301,13 @@ var names = {
     PageUp: "PgUp",
     PageDown: "PgDn"
 };
-var keyLabel = code => !code ? "Unbound" : names[code] ? ? code.replace(/^(Key|Digit)/, "").replace(/^Numpad/, "Num ");
+var keyLabel = code => !code ? "Unbound" : names[code] ?? code.replace(/^(Key|Digit)/, "").replace(/^Numpad/, "Num ");
 var usableKey = code => typeof code === "string" && (/^(Key[A-Z]|Digit\d|Numpad(\d|Add|Subtract|Multiply|Divide|Decimal|Enter)|F([1-4]|[6-9]|10)|Enter|Home|End|Insert)$/.test(code) || Object.hasOwn(names, code));
 var reservedChord = e => e.metaKey || e.altKey || e.ctrlKey && !["ControlLeft", "ControlRight"].includes(e.code) && !(e.defaultPrevented && /^Key[WASD]$/.test(e.code));
 var defaultBindings = () => Object.fromEntries(Object.entries(actions).map(([id, a]) => [id, [...a.codes]]));
 
 function conflict(bindings, id, code) {
-    return Object.keys(actions).find(other => other !== id && actions[other].scope & actions[id].scope && bindings[other] ? .includes(code))
+    return Object.keys(actions).find(other => other !== id && actions[other].scope & actions[id].scope && bindings[other] ?.includes(code))
 }
 
 function readBindings(saved = {}) {
@@ -385,7 +385,7 @@ function mountMicrophonePicker(body) {
         meter = picker.querySelector(".mic-meter"),
         fill = meter.firstElementChild;
     const devices = navigator.mediaDevices;
-    if (!devices ? .getUserMedia) {
+    if (!devices ?.getUserMedia) {
         list.disabled = button.disabled = true;
         note.textContent = window.isSecureContext ? "Microphone access is unavailable in this browser." : "Open the game over HTTPS to use a mic.";
         return
@@ -411,7 +411,7 @@ function mountMicrophonePicker(body) {
         run++;
         clearTimeout(timeout);
         cancelAnimationFrame(frame);
-        stream ? .getTracks().forEach(track => track.stop());
+        stream ?.getTracks().forEach(track => track.stop());
         stream = null;
         if (context && context.state !== "closed") context.close().catch(() => {});
         context = null;
@@ -434,7 +434,7 @@ function mountMicrophonePicker(body) {
         const available = inputs.filter(d => d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications");
         unlocked = granted || !devices.enumerateDevices || inputs.some(d => d.deviceId && d.label);
         const options = [new Option("System default", "")];
-        if (defaultInput ? .label) options[0].title = defaultInput.label;
+        if (defaultInput ?.label) options[0].title = defaultInput.label;
         available.forEach((d, i) => options.push(new Option(d.label || "Microphone " + (i + 1), d.deviceId)));
         const absent = id && !available.some(d => d.deviceId === id);
         missing = !!(absent && unlocked);
@@ -445,7 +445,7 @@ function mountMicrophonePicker(body) {
         }
         list.replaceChildren(...options);
         list.value = id;
-        list.title = list.selectedOptions[0] ? .title || list.selectedOptions[0] ? .textContent || "";
+        list.title = list.selectedOptions[0] ?.title || list.selectedOptions[0] ?.textContent || "";
         if (!busy) show()
     }
     list.onchange = () => {
@@ -477,7 +477,7 @@ function mountMicrophonePicker(body) {
                 frame = requestAnimationFrame(measure)
             };
             if (!grantOnly) {
-                const Audio = window.AudioContext ? ? window.webkitAudioContext;
+                const Audio = window.AudioContext ?? window.webkitAudioContext;
                 context = new Audio;
                 if (context.state === "suspended") void context.resume().catch(() => {})
             }
@@ -523,13 +523,13 @@ function mountMicrophonePicker(body) {
     button.onclick = check;
     show();
     void refresh();
-    devices.addEventListener ? .("devicechange", refresh);
+    devices.addEventListener ?.("devicechange", refresh);
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", leave);
     return () => {
         disposed = true;
         stop();
-        devices.removeEventListener ? .("devicechange", refresh);
+        devices.removeEventListener ?.("devicechange", refresh);
         document.removeEventListener("visibilitychange", hide);
         window.removeEventListener("pagehide", leave)
     }
@@ -574,7 +574,7 @@ function readSettings() {
         s.dialogue = saved.dialogue !== false;
         s.castVoice = saved.castVoice !== false;
         s.orientation = saved.orientation === "landscape" ? "landscape" : "auto";
-        const renderMode = saved.renderMode ? ? localStorage.getItem("bb20-render-mode");
+        const renderMode = saved.renderMode ?? localStorage.getItem("bb20-render-mode");
         s.renderMode = graphicsMode(renderMode);
         for (const k in mixDefaults)
             if (Number.isFinite(saved[k])) s[k] = Math.max(0, Math.min(100, saved[k]));
@@ -611,7 +611,7 @@ var matchesKey = (id, code) => settings.bindings[id].includes(code);
 var keyHeld = (held, id) => settings.bindings[id].some(code => held.has(code));
 var shortcut = id => keyLabel(settings.bindings[id][0]);
 var choiceForKey = code => ["choice1", "choice2", "choice3", "choice4"].findIndex(id => matchesKey(id, code));
-var faceForKey = code => facePresets.find(p => matchesKey("face" + p.key, code)) ? .id;
+var faceForKey = code => facePresets.find(p => matchesKey("face" + p.key, code)) ?.id;
 
 function saveSettings() {
     applyMix(settings);
@@ -674,8 +674,8 @@ function graphicsPicker(body, apply) {
 }
 
 function showSettings(modal, changed2, solo, session) {
-    const round = session ? .round,
-        view = round ? .tag ? tagCamera : settings;
+    const round = session ?.round,
+        view = round ?.tag ? tagCamera : settings;
     modal(`<div class="settings${round?" round-settings":""}"><header class="settings-head"><h2>Settings</h2></header>
     <div class="settings-layout"><nav class="settings-nav" data-menu-nav aria-label="Settings sections">
       ${round?'<button data-section="match">Match</button>':""}${session&&!round?.practice?'<button data-section="house">'+(round&&!session.leaderboard?"Session":"House")+"</button>":""}${session?.leaderboard?'<button data-section="leaderboard">Leaderboard</button>':""}<button data-section="camera">Camera</button><button data-section="bindings">Controls</button><button data-section="display">Display</button><button data-section="audio">Audio</button>
@@ -703,17 +703,17 @@ function showSettings(modal, changed2, solo, session) {
     }
 
     function dialogTrigger(open) {
-        document.querySelector("#circuit-hud [data-c=guide]") ? .setAttribute("aria-expanded", String(open))
+        document.querySelector("#circuit-hud [data-c=guide]") ?.setAttribute("aria-expanded", String(open))
     }
     let group = "Movement";
-    let section = session ? .initial ? ? "camera",
+    let section = session ?.initial ?? "camera",
         listening = null,
         unmountPage;
     const dialog = panel.closest("dialog");
 
     function cleanup() {
         if (round) dialogTrigger(false);
-        unmountPage ? .();
+        unmountPage ?.();
         window.removeEventListener("keydown", capture, true);
         dialog.removeEventListener("close", cleanup);
         window.removeEventListener("game-menu-open", cleanup)
@@ -773,7 +773,7 @@ function showSettings(modal, changed2, solo, session) {
                     setStatus("Press a key. Backspace clears it. Esc cancels.")
                 };
                 b.onblur = () => {
-                    if (listening ? .b === b) stopListening()
+                    if (listening ?.b === b) stopListening()
                 };
                 keys.append(b)
             }
@@ -838,7 +838,7 @@ function showSettings(modal, changed2, solo, session) {
         const container = b.parentElement;
         listening = null;
         paint();
-        container.children[Math.min(i, container.children.length - 1)] ? .focus({
+        container.children[Math.min(i, container.children.length - 1)] ?.focus({
             preventScroll: true
         });
         setStatus(actions[id].label + " \xB7 " + (codes.map(keyLabel).join(" / ") || "Unbound"));
@@ -849,7 +849,7 @@ function showSettings(modal, changed2, solo, session) {
 
     function render() {
         updateDialogueSwitch();
-        unmountPage ? .();
+        unmountPage ?.();
         unmountPage = null;
         listening = null;
         for (const tab of panel.querySelectorAll("[data-section]")) {
@@ -876,13 +876,13 @@ function showSettings(modal, changed2, solo, session) {
         ${round?.tag?'<label class="slider-label" for="tag-shake">Camera shake <output id="shake-value"></output></label><input id="tag-shake" type="range" min="0" max="100" step="5">':""}
         <label class="setting-row">Invert vertical look <input type="checkbox" id="invert-look"></label>`;
             for (const input of body.querySelectorAll("[name=perspective]")) {
-                input.disabled = !!round ? .firstOnly;
-                input.checked = input.value === (round ? .firstOnly ? "first" : view.camera);
+                input.disabled = !!round ?.firstOnly;
+                input.checked = input.value === (round ?.firstOnly ? "first" : view.camera);
                 input.onchange = () => {
                     view.camera = input.value;
                     apply();
                     render();
-                    body.querySelector('input[value="' + view.camera + '"]') ? .focus()
+                    body.querySelector('input[value="' + view.camera + '"]') ?.focus()
                 }
             }
             const range = (id, out, value, suffix, onInput) => {
@@ -898,8 +898,8 @@ function showSettings(modal, changed2, solo, session) {
                 }
             };
             range("#look-speed", "#speed-value", Math.round(settings.sensitivity * 100), "%", v => settings.sensitivity = v / 100);
-            if (round ? .tag) range("#tag-shake", "#shake-value", Math.round(settings.tagShake * 100), "%", v => settings.tagShake = v / 100);
-            const lens = round ? .firstOnly || view.camera === "first" ? "firstFov" : "fov";
+            if (round ?.tag) range("#tag-shake", "#shake-value", Math.round(settings.tagShake * 100), "%", v => settings.tagShake = v / 100);
+            const lens = round ?.firstOnly || view.camera === "first" ? "firstFov" : "fov";
             if (view === tagCamera && !["lava", "stones", "duel"].includes(view.mode) && lens === "fov") {
                 const slider = body.querySelector("#view-angle");
                 slider.min = 45;
@@ -933,7 +933,7 @@ function showSettings(modal, changed2, solo, session) {
         } else if (section === "display") {
             body.innerHTML = `<div class="credits"><a href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/cast/credits.txt" target="_blank" rel="noopener">Cast credits</a></div>`;
             const viewport = document.getElementById("viewport");
-            if (viewport ? .dataset.rigReady) {
+            if (viewport ?.dataset.rigReady) {
                 const sample = document.createElement("p");
                 sample.className = "input-hint";
                 sample.textContent = viewport.dataset.walkSample ? "Last walk \xB7 " + viewport.dataset.walkSample : "Walk for a second to measure frame rate and frame timing.";
@@ -956,7 +956,7 @@ function showSettings(modal, changed2, solo, session) {
             const removeScreen = mountScreenSettings(screenOptions, settings, saveSettings);
             const removeGraphics = graphicsPicker(body, apply);
             unmountPage = () => {
-                removeScreen ? .();
+                removeScreen ?.();
                 removeGraphics()
             }
         } else if (section === "audio") {
@@ -1026,7 +1026,7 @@ function showSettings(modal, changed2, solo, session) {
         else {
             Object.assign(settings, defaults());
             selectMicrophone("");
-            if (round ? .tag) view.camera = view.defaultPerspective
+            if (round ?.tag) view.camera = view.defaultPerspective
         }
         apply();
         window.dispatchEvent(new Event("bindings-change"));
@@ -1035,7 +1035,7 @@ function showSettings(modal, changed2, solo, session) {
         render()
     };
     render();
-    panel.querySelector("[data-section][aria-pressed=true]") ? .focus({
+    panel.querySelector("[data-section][aria-pressed=true]") ?.focus({
         preventScroll: true
     })
 }

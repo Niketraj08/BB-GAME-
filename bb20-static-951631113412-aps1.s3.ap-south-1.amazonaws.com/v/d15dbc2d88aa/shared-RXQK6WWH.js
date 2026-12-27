@@ -19,7 +19,7 @@ var settingKey = "bb20-settings-v1";
 
 function savedGraphics() {
     const saved = deviceStore.json(settingKey, {});
-    return graphicsMode(saved ? .renderMode ? ? deviceStore.getItem("bb20-render-mode"))
+    return graphicsMode(saved ?.renderMode ?? deviceStore.getItem("bb20-render-mode"))
 }
 
 function saveGraphics(mode) {
@@ -50,20 +50,20 @@ function inspectGraphics(gl, touch, nav, capabilities) {
         maxSide = 4096,
         filter = 1;
     try {
-        maxSide = capabilities ? .maxTextureSize || gl.getParameter(gl.MAX_TEXTURE_SIZE) || maxSide;
+        maxSide = capabilities ?.maxTextureSize || gl.getParameter(gl.MAX_TEXTURE_SIZE) || maxSide;
         maxSide = Math.min(maxSide, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || maxSide);
         const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
-        if (dims ? .[0] && dims[1]) maxSide = Math.min(maxSide, dims[0], dims[1]);
-        filter = capabilities ? .getMaxAnisotropy ? .() || 1;
+        if (dims ?.[0] && dims[1]) maxSide = Math.min(maxSide, dims[0], dims[1]);
+        filter = capabilities ?.getMaxAnisotropy ?.() || 1;
         const ext = gl.getExtension("WEBGL_debug_renderer_info");
-        gpu = gl.getParameter(ext ? .UNMASKED_RENDERER_WEBGL ? ? gl.RENDERER) || ""
+        gpu = gl.getParameter(ext ?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) || ""
     } catch {}
     const tier = startingTier({
         touch,
         gpu,
         maxSide,
-        memory: nav ? .deviceMemory,
-        cores: nav ? .hardwareConcurrency
+        memory: nav ?.deviceMemory,
+        cores: nav ?.hardwareConcurrency
     });
     return {
         tier,
@@ -91,7 +91,7 @@ function previewGraphics() {
         if (gl) detected = inspectGraphics(gl, matchMedia("(pointer:coarse)").matches, navigator).tier
     } catch {} finally {
         try {
-            gl ? .getExtension("WEBGL_lose_context") ? .loseContext()
+            gl ?.getExtension("WEBGL_lose_context") ?.loseContext()
         } catch {}
     }
     return detected
@@ -128,9 +128,9 @@ function graphicsProfile(touch, tier, house, device) {
 
 function sizeShadow(shadow, size) {
     if (shadow.mapSize.x === size && shadow.mapSize.y === size) return;
-    shadow.map ? .dispose();
+    shadow.map ?.dispose();
     shadow.map = null;
-    shadow.mapPass ? .dispose();
+    shadow.mapPass ?.dispose();
     shadow.mapPass = null;
     shadow.mapSize.set(size, size);
     shadow.needsUpdate = true
@@ -202,7 +202,7 @@ function applyMix(values) {
         const value = values[key2];
         levels[key2] = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : mixDefaults[key2]
     }
-    globalThis.window ? .dispatchEvent(new Event("game-mix-change"))
+    globalThis.window ?.dispatchEvent(new Event("game-mix-change"))
 }
 var slices = {
     count: [.08, .42],
@@ -227,7 +227,7 @@ for (let i = 0; i < 5; i++) {
 }
 
 function effectsBus(ctx) {
-    return mixers.get(ctx) ? .effects ? ? ctx.destination
+    return mixers.get(ctx) ?.effects ?? ctx.destination
 }
 
 function gameMix(ctx) {
@@ -361,7 +361,7 @@ function gameMix(ctx) {
             stop(slot);
             return
         }
-        if (old ? .name === name && (!old.retry || old.retry > ctx.currentTime)) {
+        if (old ?.name === name && (!old.retry || old.retry > ctx.currentTime)) {
             if (Math.abs(old.level - level) > .003 || level === 0 && old.level !== 0) {
                 old.level = level;
                 if (old.source) adjust(old.env, level, .11)
@@ -392,7 +392,7 @@ function gameMix(ctx) {
             } else source.connect(env);
             source.onended = () => {
                 source.disconnect();
-                track.filter ? .disconnect();
+                track.filter ?.disconnect();
                 env.disconnect()
             };
             adjust(env, track.level, .24);
@@ -412,7 +412,7 @@ function gameMix(ctx) {
     }
 
     function speech(active = false) {
-        const talking = !!(active || document.getElementById("talking") ? .textContent || document.getElementById("speak") ? .classList.contains("active"));
+        const talking = !!(active || document.getElementById("talking") ?.textContent || document.getElementById("speak") ?.classList.contains("active"));
         if (talking !== duck) {
             duck = talking;
             sync()

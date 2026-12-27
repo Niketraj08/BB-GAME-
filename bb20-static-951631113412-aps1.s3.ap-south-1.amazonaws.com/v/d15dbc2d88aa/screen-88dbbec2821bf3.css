@@ -30,7 +30,7 @@
     font-style: normal;
     font-weight: 800;
     font-display: swap;
-    src: url(https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/font-3.woff2) format('woff2');
+    src: url(/static/v/d15dbc2d88aa/assets/font-3.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -39,7 +39,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url(https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
+    src: url(/static/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -48,7 +48,7 @@
     font-style: normal;
     font-weight: 500;
     font-display: swap;
-    src: url(https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
+    src: url(/static/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -57,7 +57,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url(https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
+    src: url(/static/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -66,7 +66,7 @@
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url(https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
+    src: url(/static/v/d15dbc2d88aa/assets/font-4.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -1939,7 +1939,7 @@ body:has(#dialog[open] .buzzer-picker) #playarea> :not(#viewport) {
 
 .buzzer-wheel .buzzer-slice[data-game="hot-seat"] {
     --tint: #ffd596;
-    --art: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp');
+    --art: url('/static/v/d15dbc2d88aa/assets/title/house-night.webp');
     --cx: 50%;
     --cy: 50%;
     --shape: circle(49%);
@@ -10139,7 +10139,7 @@ body:has(#entry.title-screen:not([hidden])) #mast {
 }
 
 body:has(#entry.title-screen:not([hidden])) #stage {
-    background: #0b080b url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp') 50% 50%/cover no-repeat;
+    background: #0b080b url('/static/v/d15dbc2d88aa/assets/title/house-night.webp') 50% 50%/cover no-repeat;
     filter: brightness(.93) saturate(.91);
 }
 
@@ -10315,7 +10315,7 @@ button):hover,
 .gem) {
     width: 1.62em;
     aspect-ratio: 1;
-    background: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/wallet.webp') 0 50%/200% 100% no-repeat
+    background: url('/static/v/d15dbc2d88aa/assets/title/wallet.webp') 0 50%/200% 100% no-repeat
 }
 
 .wallet .coin {
@@ -10436,7 +10436,7 @@ button):hover,
     gap: .35em;
     font: 800 max(22px, calc(2.27 * var(--unit)))/1 var(--display);
     letter-spacing: .008em;
-    background: #ffdb9d url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/gold.webp') center/cover;
+    background: #ffdb9d url('/static/v/d15dbc2d88aa/assets/title/gold.webp') center/cover;
     background-blend-mode: multiply;
     box-shadow: 0 0 22px #ff910e78, inset 0 1px 7px #fff5b5, inset 0 -2px 9px #c76900b8;
     border: 1px solid #ffe4a2;
@@ -10524,11 +10524,11 @@ button):hover,
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/feature-art.webp') no-repeat 50% var(--art-top)/100% 507%
+    background: url('/static/v/d15dbc2d88aa/assets/title/feature-art.webp') no-repeat 50% var(--art-top)/100% 507%
 }
 
 .home-tile[data-tile=ascent]::before {
-    background: linear-gradient(102deg, #110e0df7 0%, #231713ac 38%, #36180708 85%), url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/ascent/cover.jpg') center 25%/cover
+    background: linear-gradient(102deg, #110e0df7 0%, #231713ac 38%, #36180708 85%), url('/static/v/d15dbc2d88aa/ascent/cover.jpg') center 25%/cover
 }
 
 [data-tile=sim] {
@@ -11360,23 +11360,23 @@ a):focus-visible {
 }
 
 .home-tile[data-tile=hot-seat]::before {
-    background: linear-gradient(110deg, #21101fed 4%, #3c102c59 62%), url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp') 65% 45%/cover
+    background: linear-gradient(110deg, #21101fed 4%, #3c102c59 62%), url('/static/v/d15dbc2d88aa/assets/title/house-night.webp') 65% 45%/cover
 }
 
 /* Shared surfaces for the game client and the practice library. */
 
 :root {
-    --night-house: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp');
+    --night-house: url('/static/v/d15dbc2d88aa/assets/title/house-night.webp');
     --night-gold: #ffcd68;
     --night-glow: 0 0 19px #fc940637, inset 0 1px 6px #ffefa4, inset 0 -2px 7px #b45c0090;
-    --night-action: #ffdb9d url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/gold.webp') center/cover;
+    --night-action: #ffdb9d url('/static/v/d15dbc2d88aa/assets/title/gold.webp') center/cover;
     --night-edge: 1px solid #ffe1ab42;
     --night-ink: #100904;
     --night-panel: linear-gradient(124deg, #221916e8, #0c0a0de8 55%, #0e0e16f0);
     --night-glass: #0c0a0ec9;
     --night-control: rgba(9, 8, 12, .76);
     --night-field: 1px solid #ffeacf4d;
-    --night-mark: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/wordmark.webp');
+    --night-mark: url('/static/v/d15dbc2d88aa/assets/title/wordmark.webp');
     --night-head: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
 }
 
@@ -14567,7 +14567,7 @@ input:focus-visible+img) {
     overflow: hidden;
     color: var(--paper);
     font-family: var(--sans);
-    background: linear-gradient(108deg, rgba(8, 10, 17, .95) 10%, rgba(17, 13, 19, .92) 56%, rgba(40, 20, 16, .85)), url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp') center/cover;
+    background: linear-gradient(108deg, rgba(8, 10, 17, .95) 10%, rgba(17, 13, 19, .92) 56%, rgba(40, 20, 16, .85)), url('/static/v/d15dbc2d88aa/assets/title/house-night.webp') center/cover;
 }
 
 .house-chat [hidden] {
@@ -14889,7 +14889,7 @@ input):focus-visible {
     z-index: -2;
     position: absolute;
     inset: 0;
-    background: url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp') center 42%/cover no-repeat
+    background: url('/static/v/d15dbc2d88aa/assets/title/house-night.webp') center 42%/cover no-repeat
 }
 
 .chat-heading::after {
@@ -17846,7 +17846,7 @@ button):focus-visible {
     position: absolute;
     inset: 0;
     z-index: -4;
-    background: linear-gradient(160deg, #120813e6, #10060ba1 50%, #090509f9), url("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp") center/cover
+    background: linear-gradient(160deg, #120813e6, #10060ba1 50%, #090509f9), url("/static/v/d15dbc2d88aa/assets/title/house-night.webp") center/cover
 }
 
 .draw-film .film-screen,
@@ -18523,7 +18523,7 @@ body:has(#circuit-hud.sh-round:not([hidden])) .series-badge {
         flex: none;
         width: var(--brand);
         height: calc(var(--brand)*.45);
-        background: url("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/wordmark.webp") center 5% / 111% auto no-repeat;
+        background: url("/static/v/d15dbc2d88aa/assets/title/wordmark.webp") center 5% / 111% auto no-repeat;
         filter: drop-shadow(0 1px 3px #0009);
     }
     #playarea.phone-house #location {

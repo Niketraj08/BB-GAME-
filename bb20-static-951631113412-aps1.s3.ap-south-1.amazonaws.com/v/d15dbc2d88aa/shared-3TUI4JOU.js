@@ -118,7 +118,7 @@ function reportFault(channel, reason) {
         const {
             name,
             message
-        } = reason ? ? {};
+        } = reason ?? {};
         const text = typeof message === "string" ? message.slice(0, 300) : "";
         if (name === "AbortError") type = "cancel";
         else if (["NetworkError", "TimeoutError"].includes(name) || /failed to fetch|load failed|networkerror|network request failed|failed to load module/i.test(text)) type = "network";
@@ -163,7 +163,7 @@ function sampleFrame(t) {
 
 function beginLoad(kind, now = performance.now()) {
     if (!loads.includes(kind)) return;
-    if (scene ? .kind === kind) return;
+    if (scene ?.kind === kind) return;
     endLoad("abandon");
     scene = {
         kind,
@@ -174,13 +174,13 @@ function beginLoad(kind, now = performance.now()) {
 
 function endLoad(outcome = "ready", now = performance.now()) {
     if (!scene) return;
-    const bucket = outcome === "ready" ? loadLimits.find(n => now - scene.now <= n * 1e3) ? ? "slow" : outcome;
+    const bucket = outcome === "ready" ? loadLimits.find(n => now - scene.now <= n * 1e3) ?? "slow" : outcome;
     countSignal("load." + scene.kind + "." + bucket);
     scene = null
 }
 
 function micIssue(error) {
-    const code = error ? .name;
+    const code = error ?.name;
     return code === "NotAllowedError" || code === "SecurityError" ? "denied" : code === "NotFoundError" || code === "OverconstrainedError" ? "missing" : "error"
 }
 

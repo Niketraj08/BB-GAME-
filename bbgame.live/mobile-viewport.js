@@ -52,7 +52,7 @@
     if (typeof window === 'undefined' || !document.body || window.bbGameKeys) return;
     const codes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyF', 'KeyT', 'KeyQ'];
     const control = code => code === 'ControlLeft' || code === 'ControlRight';
-    const editing = el => el ? .closest ? .('input,textarea,select,[contenteditable=true]');
+    const editing = el => el ?.closest ?.('input,textarea,select,[contenteditable=true]');
 
     function playing() {
         return document.body.classList.contains('in-game') ||
@@ -69,7 +69,7 @@
 
     function refresh() {
         const want = !!document.fullscreenElement && active();
-        if (!keyboard ? .lock || want === locked) return;
+        if (!keyboard ?.lock || want === locked) return;
         locked = want;
         try {
             if (want) keyboard.lock(codes).catch(() => {

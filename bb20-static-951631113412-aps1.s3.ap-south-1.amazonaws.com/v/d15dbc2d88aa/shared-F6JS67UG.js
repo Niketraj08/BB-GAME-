@@ -57,7 +57,7 @@ function build() {
 }
 
 function warmNavigation() {
-    graph ? ? = build()
+    graph ??= build()
 }
 
 function route(from, to, states = initialDoors, avoid) {
@@ -69,7 +69,7 @@ function route(from, to, states = initialDoors, avoid) {
         z0
     } = graph;
     let blocked;
-    if (avoid ? .length) {
+    if (avoid ?.length) {
         blocked = new Set;
         for (const a of avoid) {
             if (a.seat || a.station || a.greeting || a.sparOpponent) continue;
@@ -91,7 +91,7 @@ function route(from, to, states = initialDoors, avoid) {
         for (let dz = -2; dz <= 2; dz++)
             for (let dx = -2; dx <= 2; dx++) {
                 const n = nodes.get((j + dz) * w + i + dx);
-                if (!n || blocked ? .has(n.id)) continue;
+                if (!n || blocked ?.has(n.id)) continue;
                 const distance = (n.x - p.x) ** 2 + (n.z - p.z) ** 2;
                 if (distance < dist && clearWalkSegment(p.x, p.z, n.x, n.z, states)) {
                     best = n;
@@ -114,7 +114,7 @@ function route(from, to, states = initialDoors, avoid) {
     for (let i = 0; i < tail && parent[end.id] === -1; i++) {
         const current = nodes.get(queue[i]);
         for (const [next, gate] of current.links) {
-            if (parent[next.id] !== -1 || blocked ? .has(next.id) || gate && !isDoorOpen(gate, states)) continue;
+            if (parent[next.id] !== -1 || blocked ?.has(next.id) || gate && !isDoorOpen(gate, states)) continue;
             parent[next.id] = current.id;
             queue[tail++] = next.id
         }
@@ -142,8 +142,8 @@ var kitchenSink = {
 };
 var gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 var waypoint = s => ({
-    x: s.standX ? ? s.x,
-    z: s.standZ ? ? s.z
+    x: s.standX ?? s.x,
+    z: s.standZ ?? s.z
 });
 var station = id => id === kitchenSink.id ? kitchenSink : stations.find(s => s.id === id);
 var passages = h => {
@@ -160,7 +160,7 @@ function face(a, b, dt) {
 }
 
 function busy(h, slot, id, a) {
-    return Object.values(h.actors).some(other => other !== a && (other[slot] === id || other.order ? .[slot] === id || other.goal ? .[slot] === id))
+    return Object.values(h.actors).some(other => other !== a && (other[slot] === id || other.order ?.[slot] === id || other.goal ?.[slot] === id))
 }
 
 function conversationalDistance(a, b, states, joined = false) {
@@ -215,7 +215,7 @@ function standPoint(a) {
 }
 
 function cancelOrder(a) {
-    if (!a ? .order) return;
+    if (!a ?.order) return;
     if (a.order.arrived && (a.seat || a.station)) {
         Object.assign(a, standPoint(a), {
             seat: null,
@@ -233,7 +233,7 @@ function cancelOrder(a) {
 }
 
 function isUnavailable(a) {
-    return !a || a.sparOpponent || a.greeting || a.playerTurn || a.sceneHold || a.moveTime > 0 || a.bedtime || a.closet || a.replyTime > 0 || a.station ? .startsWith("bed-")
+    return !a || a.sparOpponent || a.greeting || a.playerTurn || a.sceneHold || a.moveTime > 0 || a.bedtime || a.closet || a.replyTime > 0 || a.station ?.startsWith("bed-")
 }
 
 function askHouse(h, owner, actor, request) {
@@ -273,7 +273,7 @@ function askHouse(h, owner, actor, request) {
     };
     let choices;
     if (kind === "sit") {
-        const base = seats.find(s => s.id === leader.seat) ? ? leader;
+        const base = seats.find(s => s.id === leader.seat) ?? leader;
         choices = seats.filter(s => Number.isFinite(s.standX) && s.room === roomAt(leader.x, leader.z) && !busy(h, "seat", s.id, a)).sort((l, r) => gap(l, base) - gap(r, base)).map(s => ({
             point: waypoint(s),
             seat: s.id
@@ -327,7 +327,7 @@ function tickOrder(h, a, owners, dt) {
         leader = h.actors[o.owner],
         p = owners.get(o.owner);
     if (!(dt > 0)) return true;
-    if (owners.has(a.id) || !leader || !p ? .online || p.deathmatch || p.id !== o.player || p.waiting || h.season || h.houseRound || h.gardenCall ? .arena ? .players ? .has(p.id) || a.bedtime || a.sparOpponent || a.greeting || a.moveTime > 0 || (o.remaining -= dt) <= 0) {
+    if (owners.has(a.id) || !leader || !p ?.online || p.deathmatch || p.id !== o.player || p.waiting || h.season || h.houseRound || h.gardenCall ?.arena ?.players ?.has(p.id) || a.bedtime || a.sparOpponent || a.greeting || a.moveTime > 0 || (o.remaining -= dt) <= 0) {
         cancelOrder(a);
         return false
     }
@@ -339,7 +339,7 @@ function tickOrder(h, a, owners, dt) {
             if (o.kind === "cook" && !o.served && a.activityTime >= 6) {
                 o.served = true;
                 a.meals = (a.meals || 0) + 1;
-                a.lastMealAt = h.houseTime ? ? 0
+                a.lastMealAt = h.houseTime ?? 0
             }
         }
         if (o.kind === "call") face(a, leader, dt);

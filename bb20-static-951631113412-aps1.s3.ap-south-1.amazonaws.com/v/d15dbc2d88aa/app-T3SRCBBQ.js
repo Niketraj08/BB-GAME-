@@ -130,10 +130,10 @@ var status = f => ({
     solo: "Exploring solo",
     queue: "Finding a match",
     house: "In a house",
-    match: "Playing " + (briefs[f.game] ? .name ? ? "a match"),
+    match: "Playing " + (briefs[f.game] ?.name ?? "a match"),
     offline: "Offline"
 })[f.status];
-var portrait = user => portraits.get(user.avatar) ? ? portraits.get("scout");
+var portrait = user => portraits.get(user.avatar) ?? portraits.get("scout");
 var favourites = new Map(cast.map(c => [c.id, c.id === "scout" ? "Scout \xB7 Tanmay Singh" : c.id === "gullu" ? "Gullu \xB7 Kushal Tanwar" : c.name]));
 var guestPortrait = () => [deviceStore.getItem("bb20-guest-avatar"), deviceStore.getItem("bb20-quick-actor"), "scout"].find(id => portraits.has(id));
 
@@ -148,8 +148,8 @@ function bindPortraitPicker(form) {
     const grid = form.querySelector(".portrait-picker");
     if (!grid) return;
     const details = grid.closest("details"),
-        summary = details ? .querySelector("summary");
-    const preview = details ? .querySelector("img.favourite-preview") ? ? $("social-art");
+        summary = details ?.querySelector("summary");
+    const preview = details ?.querySelector("img.favourite-preview") ?? $("social-art");
     const label3 = form.querySelector("[data-favourite-name]");
     grid.onchange = () => {
         const id = form.elements.avatar.value;
@@ -195,7 +195,7 @@ async function request(op = "", data = {}, timeout = op ? 14e3 : 6e3) {
         } : {}
     });
     const body = await res.json().catch(() => null);
-    if (!res.ok || !body) throw Object.assign(new Error(body ? .error || "Could not reach the player service."), {
+    if (!res.ok || !body) throw Object.assign(new Error(body ?.error || "Could not reach the player service."), {
         status: res.status
     });
     return body
@@ -285,9 +285,9 @@ function createFriends({
 
     function title() {
         const u = state.me;
-        $("home-name").textContent = u ? .name || "Sign in";
+        $("home-name").textContent = u ?.name || "Sign in";
         $("home-handle").textContent = u ? "@" + u.handle : deviceStore.getItem("bb20-name") || "Guest player";
-        const avatar = u ? .avatar ? ? guestPortrait();
+        const avatar = u ?.avatar ?? guestPortrait();
         $("home-avatar").src = portraits.get(avatar);
         $("home-avatar").title = favourites.get(avatar);
         $("home-profile").setAttribute("aria-label", u ? "My profile, " + u.name : "Sign in");
@@ -303,7 +303,7 @@ function createFriends({
     function setState(next, announce = false) {
         const old = state;
         state = next;
-        if (announce && next.me && next.me.handle === old.me ? .handle) {
+        if (announce && next.me && next.me.handle === old.me ?.handle) {
             const invite2 = next.inbox.find(i => !old.inbox.some(x => x.from === i.from));
             const added = next.incoming.find(f => !old.incoming.some(x => x.handle === f.handle));
             if (invite2 || added) {
@@ -313,7 +313,7 @@ function createFriends({
             }
         }
         title();
-        if (old.me ? .handle !== next.me ? .handle && ready) onLogin();
+        if (old.me ?.handle !== next.me ?.handle && ready) onLogin();
         ready = true
     }
 
@@ -363,7 +363,7 @@ function createFriends({
         }
         if (rev !== latest) return;
         retryDelay = 1e3;
-        const changed = state.me ? .handle !== next.me ? .handle;
+        const changed = state.me ?.handle !== next.me ?.handle;
         if (active2() && $("social-note").hasAttribute("data-retrying")) feedback();
         setState(next, true);
         if (!active2()) return;
@@ -373,7 +373,7 @@ function createFriends({
             resume()
         } else if (changed) screen2(next.me ? returnTo : "signin");
         else if (page === "friends" || page === "inbox") rows();
-        else if (!next.me && next.google && $("google-signin") ? .hidden) startGoogle(false)
+        else if (!next.me && next.google && $("google-signin") ?.hidden) startGoogle(false)
     }
 
     function screen2(view) {
@@ -449,7 +449,7 @@ function createFriends({
         if (!u && matchMedia("(pointer:fine)").matches) form.querySelector("input").focus({
             preventScroll: true
         });
-        else el.querySelector("[aria-current]") ? .focus({
+        else el.querySelector("[aria-current]") ?.focus({
             preventScroll: true
         })
     }
@@ -493,7 +493,7 @@ function createFriends({
         if (list._html === html) return;
         list.innerHTML = html;
         list._html = html;
-        if (focused)[...list.querySelectorAll("button")].find(b => b.dataset.action === focused.action && b.dataset.user === focused.user) ? .focus({
+        if (focused)[...list.querySelectorAll("button")].find(b => b.dataset.action === focused.action && b.dataset.user === focused.user) ?.focus({
             preventScroll: true
         })
     }
@@ -641,7 +641,7 @@ function createFriends({
         returnTo = view;
         if (view === "chat" && state.me) {
             afterLogin = null;
-            after ? .();
+            after ?.();
             return
         }
         screen2(state.me ? view : view === "chat" ? "register" : "signin");
@@ -795,7 +795,7 @@ function mountChat({
         lastIdentity, groupName = "";
 
     function show(options = {}) {
-        const identity = friends2.me ? .handle;
+        const identity = friends2.me ?.handle;
         if (lastIdentity && lastIdentity !== identity) {
             drafts.clear();
             tokens.clear();
@@ -830,7 +830,7 @@ function mountChat({
 
         function cleanup() {
             closed = true;
-            source ? .close();
+            source ?.close();
             clearTimeout(refreshTimer);
             clearTimeout(groupTimer);
             clearInterval(fallback);
@@ -872,7 +872,7 @@ function mountChat({
         function label3() {
             if (!room2) return;
             $3("#chat-channel").textContent = room2.id === 1 ? "Global chat" : room2.name;
-            $3(".chat-rename").hidden = room2.id === 1 || room2.owner !== friends2.me ? .handle;
+            $3(".chat-rename").hidden = room2.id === 1 || room2.owner !== friends2.me ?.handle;
             $3(".chat-sub").textContent = room2.id === 1 ? "Public channel" : "Public group \xB7 " + room2.members + " member" + (room2.members === 1 ? "" : "s");
             const join = $3(".chat-join");
             join.hidden = room2.id === 1;
@@ -884,10 +884,10 @@ function mountChat({
         }
 
         function bubble(m) {
-            const wrap = node("article", "chat-message" + (m.handle === friends2.me ? .handle ? " mine" : ""));
+            const wrap = node("article", "chat-message" + (m.handle === friends2.me ?.handle ? " mine" : ""));
             const img = node("img", "chat-avatar");
             img.alt = "";
-            img.src = portraits2.get(m.avatar) ? ? portraits2.get("scout");
+            img.src = portraits2.get(m.avatar) ?? portraits2.get("scout");
             img.loading = "lazy";
             const body = node("div", "chat-copy"),
                 head = node("div", "chat-by"),
@@ -917,7 +917,7 @@ function mountChat({
 
         function messageChunk(messages, older) {
             const chunk = document.createDocumentFragment();
-            let previous = older ? null : feed.lastElementChild ? .dataset.day;
+            let previous = older ? null : feed.lastElementChild ?.dataset.day;
             const firstMarker = feed.firstElementChild;
             for (const m of messages) {
                 const day = dayKey(m.created);
@@ -927,7 +927,7 @@ function mountChat({
                 chunk.append(message);
                 previous = day
             }
-            if (older && messages.length && firstMarker ? .classList.contains("chat-day") && firstMarker.dataset.day === previous) firstMarker.remove();
+            if (older && messages.length && firstMarker ?.classList.contains("chat-day") && firstMarker.dataset.day === previous) firstMarker.remove();
             return chunk
         }
         async function read(older = false) {
@@ -1018,7 +1018,7 @@ function mountChat({
                     btn.onclick = () => select(g.id, g.name);
                     list2.append(btn)
                 }
-                lastGroup = data.groups.at(-1) ? .id ? ? 0;
+                lastGroup = data.groups.at(-1) ?.id ?? 0;
                 $3(".chat-more-groups").hidden = !data.more;
                 if (!list2.children.length) {
                     const blank = node("div", "chat-no-groups");
@@ -1040,7 +1040,7 @@ function mountChat({
         }
 
         function live() {
-            source ? .close();
+            source ?.close();
             if (document.hidden || !active2()) return;
             source = new EventSource("/api/social/chat-live?room=" + selected);
             source.addEventListener("sync", () => {
@@ -1086,7 +1086,7 @@ function mountChat({
         }
 
         function visibility() {
-            if (document.hidden) source ? .close();
+            if (document.hidden) source ?.close();
             else {
                 live();
                 void list()
@@ -1096,7 +1096,7 @@ function mountChat({
         dialog.addEventListener("close", cleanup);
         document.addEventListener("visibilitychange", visibility);
         fallback = setInterval(() => {
-            if (active2() && !document.hidden && source ? .readyState !== 1) {
+            if (active2() && !document.hidden && source ?.readyState !== 1) {
                 schedule();
                 void list()
             }
@@ -1255,7 +1255,7 @@ function mountChat({
                 $3(".chat-join").focus();
                 return
             }
-            const nonce = tokens.get(id) ? ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+            const nonce = tokens.get(id) ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
             tokens.set(id, nonce);
             sending = true;
             const btn = e.currentTarget.querySelector("button");
@@ -1312,9 +1312,9 @@ function makeRow(player, me) {
     const row = document.createElement("tr");
     row.innerHTML = '<td><span class="placing"></span></td><th scope="row"><div class="rank-player"><img alt=""><div><bdi></bdi><small></small></div></div></th><td></td><td></td><td></td>';
     if (player.rank <= 3 && player.rating > 0) row.dataset.medal = player.rank;
-    if (me ? .handle === player.handle) row.classList.add("rank-self");
+    if (me ?.handle === player.handle) row.classList.add("rank-self");
     row.querySelector(".placing").textContent = n(player.rank);
-    row.querySelector("img").src = portraits3.get(player.avatar) ? ? portraits3.get("scout");
+    row.querySelector("img").src = portraits3.get(player.avatar) ?? portraits3.get("scout");
     row.querySelector("bdi").textContent = player.name;
     row.querySelector("small").textContent = "@" + player.handle + (row.classList.contains("rank-self") ? "  \xB7  You" : "");
     row.cells[2].textContent = duration(player.seconds);
@@ -1347,7 +1347,7 @@ function showLeaderboard({
     function dispose() {
         stopped = true;
         clearTimeout(timer);
-        controller ? .abort();
+        controller ?.abort();
         dialog.removeEventListener("close", dispose);
         window.removeEventListener("game-menu-open", dispose)
     }
@@ -1374,7 +1374,7 @@ function showLeaderboard({
         const btn = $3("#rank-message button");
         btn.hidden = !action2;
         btn.textContent = action2 || "";
-        btn.onclick = fn ? ? null
+        btn.onclick = fn ?? null
     }
 
     function render(data, jump) {
@@ -1386,13 +1386,13 @@ function showLeaderboard({
         $3("#rank-count").textContent = " \xB7 " + n(data.total) + (data.total === 1 ? " player" : " players");
         mine.hidden = !data.me;
         if (data.me) {
-            $3("#rank-me img").src = portraits3.get(data.me.avatar) ? ? portraits3.get("scout");
+            $3("#rank-me img").src = portraits3.get(data.me.avatar) ?? portraits3.get("scout");
             $3("#rank-me strong").textContent = "#" + n(data.me.rank)
         }
         const scroll = table.scrollTop;
         $3("tbody").replaceChildren(...data.rows.map(player => makeRow(player, data.me)));
         table.scrollTop = jump === "refresh" ? scroll : 0;
-        if (jump === "me") $3(".rank-self") ? .scrollIntoView({
+        if (jump === "me") $3(".rank-self") ?.scrollIntoView({
             block: "center",
             behavior: "instant"
         });
@@ -1411,7 +1411,7 @@ function showLeaderboard({
     }
     async function load(jump) {
         clearTimeout(timer);
-        controller ? .abort();
+        controller ?.abort();
         if (!visible()) return;
         controller = new AbortController;
         const request2 = controller;
@@ -1471,7 +1471,7 @@ var notices = {
 function creatorInvite(byId2, entry) {
     const key = "bb20-creator-invite";
     const card = byId2("creator-invite");
-    if (!card ? .showModal || entry.hidden || tabStore.getItem(key) || document.querySelector("dialog[open]")) return;
+    if (!card ?.showModal || entry.hidden || tabStore.getItem(key) || document.querySelector("dialog[open]")) return;
     const account = byId2("home-instagram"),
         follow = byId2("creator-follow");
     follow.href = account.href;
@@ -1494,7 +1494,7 @@ function creatorInvite(byId2, entry) {
     byId2("creator-id").textContent = address;
     byId2("creator-payee").textContent = payee.get("pn");
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    const mobile = ios || navigator.userAgentData ? .mobile || /Android|Mobile/i.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches;
+    const mobile = ios || navigator.userAgentData ?.mobile || /Android|Mobile/i.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches;
     if (mobile) byId2("creator-tip").textContent = "Choose your amount in your UPI app. If it didn\u2019t open, copy the ID below.";
     if (ios) {
         const gpay = byId2("creator-gpay");
@@ -1607,7 +1607,7 @@ function mountTitleScreen({
         clearTimeout(timer);
         if (!visible() || pending) return;
         pending = new AbortController;
-        const deadline = setTimeout(() => pending ? .abort(), 6500);
+        const deadline = setTimeout(() => pending ?.abort(), 6500);
         try {
             const resp = await fetch("/api/rooms", {
                 cache: "no-store",
@@ -1630,7 +1630,7 @@ function mountTitleScreen({
     function sync() {
         if (!visible()) {
             clearTimeout(timer);
-            pending ? .abort();
+            pending ?.abort();
             return
         }
         void refresh()
@@ -1728,7 +1728,7 @@ function seriesFilm() {
         previousVideo = null;
         prior = info = null;
         key = "";
-        root ? .remove();
+        root ?.remove();
         root = null
     }
 
@@ -1761,7 +1761,7 @@ function seriesFilm() {
             li.append(card);
             return li
         }));
-        if (reduced() || navigator.connection ? .saveData) return;
+        if (reduced() || navigator.connection ?.saveData) return;
         for (const id of deck) {
             const media = Object.assign(document.createElement("video"), {
                 crossOrigin: "anonymous"
@@ -1800,7 +1800,7 @@ function seriesFilm() {
                 screen2 = get2(".film-screen");
             const media = clips.get(id);
             const focus = portraitFocus[id];
-            screen2.style.setProperty("--focus", (focus ? .[1] ? ? 50) + "%");
+            screen2.style.setProperty("--focus", (focus ?.[1] ?? 50) + "%");
             screen2.style.backgroundImage = 'url("' + poster(id) + '")';
             if (media && !reduced()) {
                 previousVideo = media;
@@ -1873,20 +1873,20 @@ function seriesFilm() {
     }
 
     function update(q, leave2) {
-        const pool = q ? .preview ? ? q ? .reveal ? .pool;
+        const pool = q ?.preview ?? q ?.reveal ?.pool;
         if (!validPool(pool) || q.number !== 1 || q.count < 2) {
             if (root) close3();
             return
         }
         const nextKey = pool.join("/") + "-" + q.garden;
-        if (!root || key !== nextKey || info ? .reveal && info.reveal.start !== q.reveal ? .start) {
+        if (!root || key !== nextKey || info ?.reveal && info.reveal.start !== q.reveal ?.start) {
             close3();
             build(q, pool);
             key = nextKey
         }
         const offset = q.now - performance.now();
-        if (!info ? .reveal || Math.abs(offset - serverOffset) > 160) serverOffset = offset;
-        if (q.reveal && !info ? .reveal) prime(q.reveal);
+        if (!info ?.reveal || Math.abs(offset - serverOffset) > 160) serverOffset = offset;
+        if (q.reveal && !info ?.reveal) prime(q.reveal);
         info = q;
         if (!raf) frame();
         if (root) {
@@ -1914,18 +1914,18 @@ var warningTimer;
 
 function removeWarning() {
     clearTimeout(warningTimer);
-    warning ? .remove();
+    warning ?.remove();
     warning = null
 }
 
 function close() {
     film.close();
     removeWarning();
-    badge ? .remove();
+    badge ?.remove();
     badge = null;
-    disposeScene ? .();
+    disposeScene ?.();
     disposeScene = null;
-    screen ? .remove();
+    screen ?.remove();
     screen = null
 }
 
@@ -1937,7 +1937,7 @@ function standings(info, name3, spectating = false) {
 
 function leg(info, name3) {
     removeWarning();
-    badge ? ? = Object.assign(document.createElement("output"), {
+    badge ??= Object.assign(document.createElement("output"), {
         className: "series-badge"
     });
     standings(info, name3);
@@ -2101,7 +2101,7 @@ function gardenHotSeat(send2, enter, restore) {
     let frame = null,
         race = null,
         ready = false;
-    const post = (type, values = {}) => frame ? .contentWindow ? .postMessage({
+    const post = (type, values = {}) => frame ?.contentWindow ?.postMessage({
         type,
         ...values
     }, location.origin);
@@ -2118,22 +2118,22 @@ function gardenHotSeat(send2, enter, restore) {
     window.addEventListener("message", event => {
         if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
         const message = event.data;
-        if (message ? .type === "studio-mic" && micSignals.includes(message.kind)) {
+        if (message ?.type === "studio-mic" && micSignals.includes(message.kind)) {
             countSignal("defence." + message.kind);
             return
         }
-        if (message ? .type === "studio-ready") {
+        if (message ?.type === "studio-ready") {
             ready = true;
             post("studio-state", {
                 race
             });
-            if (race.quick ? .waiting) send2({
+            if (race.quick ?.waiting) send2({
                 t: "matchReady",
                 epoch: race.epoch
             });
             return
         }
-        if (message ? .type === "studio-leave") {
+        if (message ?.type === "studio-leave") {
             if (race.spectating) send2({
                 t: "watchBuzzer",
                 id: race.epoch,
@@ -2151,7 +2151,7 @@ function gardenHotSeat(send2, enter, restore) {
             });
             return
         }
-        if (message ? .type === "studio-input" && !race.spectating && !race.studio.solo) {
+        if (message ?.type === "studio-input" && !race.spectating && !race.studio.solo) {
             const input = message.input;
             if (input && ["buzz", "draft", "vote", "mic", "micEnd", "pcm"].includes(input.t)) {
                 send2({ ...input,
@@ -2168,10 +2168,10 @@ function gardenHotSeat(send2, enter, restore) {
             return !!frame
         },
         get epoch() {
-            return race ? .epoch
+            return race ?.epoch
         },
         speech(packet) {
-            if (ready && packet.epoch === race ? .epoch) post("studio-speech", {
+            if (ready && packet.epoch === race ?.epoch) post("studio-speech", {
                 packet
             })
         },
@@ -2192,7 +2192,7 @@ function gardenHotSeat(send2, enter, restore) {
                 post("studio-state", {
                     race
                 });
-                if (race.quick ? .waiting) send2({
+                if (race.quick ?.waiting) send2({
                     t: "matchReady",
                     epoch: race.epoch
                 })
@@ -2271,7 +2271,7 @@ function createPagePresence(url) {
     }
     window.addEventListener("pagehide", () => {
         hidden = true;
-        detach() ? .close()
+        detach() ?.close()
     });
     window.addEventListener("pageshow", () => {
         hidden = false;
@@ -2288,18 +2288,18 @@ function createPagePresence(url) {
             }
             screen2 = kind;
             soloPlayable = false;
-            if (socket2 ? .readyState === 1) announce();
+            if (socket2 ?.readyState === 1) announce();
             else connect2()
         },
         dialogue() {
-            if (screen2 === "solo" && socket2 ? .readyState === 1) socket2.send(JSON.stringify({
+            if (screen2 === "solo" && socket2 ?.readyState === 1) socket2.send(JSON.stringify({
                 t: "dialogueTicket"
             }))
         },
         soloReady() {
             if (screen2 !== "solo" || soloPlayable) return;
             soloPlayable = true;
-            if (socket2 ? .readyState === 1) announce()
+            if (socket2 ?.readyState === 1) announce()
         },
         take() {
             screen2 = null;
@@ -2362,8 +2362,8 @@ function arenaGestures(modal2, signal) {
 }
 
 function leaveDeathmatch() {
-    clearPoll ? .();
-    active ? .(null, true)
+    clearPoll ?.();
+    active ?.(null, true)
 }
 
 function joinDeathmatch({
@@ -2378,8 +2378,8 @@ function joinDeathmatch({
     recovery
 }) {
     if (active) return;
-    clearPoll ? .();
-    if (ws ? .readyState !== 1) {
+    clearPoll ?.();
+    if (ws ?.readyState !== 1) {
         notify2("Reconnecting to the house. Try again in a moment.");
         return
     }
@@ -2397,9 +2397,9 @@ function joinDeathmatch({
     exit.setAttribute("aria-label", "Exit to garden");
     exit.innerHTML = '<span>Exit</span><img class="dm-mobile" src="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/deathmatch/345e8302d28eb29e/pads/logout-2.svg" alt="">';
     modal2.append(exit);
-    let host = game2 ? .enterArena(phone);
+    let host = game2 ?.enterArena(phone);
     game2 = null;
-    let sound = host ? .sound;
+    let sound = host ?.sound;
     if (recovery && globalThis.AudioContext) {
         try {
             sound = new AudioContext({
@@ -2431,13 +2431,13 @@ function joinDeathmatch({
         forgetEntry();
         const rating = !silent && !reason && play && !intro.waiting && admission;
         controller.abort();
-        stopFlight ? .(!!reason);
-        host ? .stopCue ? .();
+        stopFlight ?.(!!reason);
+        host ?.stopCue ?.();
         modal2.close();
         modal2.remove();
         active = null;
         if (parked) restoreParkedHouse2(sound);
-        else host ? .restore();
+        else host ?.restore();
         if (reason) notify2(reason);
         else if (rating) askAfterExit((op, data) => {
             if (ws.readyState === 1) ws.send(JSON.stringify({
@@ -2459,8 +2459,8 @@ function joinDeathmatch({
     window.addEventListener("pagehide", e => {
         if (e.persisted) return;
         controller.abort();
-        stopFlight ? .(false, true);
-        host ? .stopCue ? .()
+        stopFlight ?.(false, true);
+        host ?.stopCue ?.()
     }, {
         signal
     });
@@ -2479,7 +2479,7 @@ function joinDeathmatch({
             building = false;
 
         function send2(op, data = {}) {
-            if (ws ? .readyState === 1 && !life.aborted) ws.send(JSON.stringify({
+            if (ws ?.readyState === 1 && !life.aborted) ws.send(JSON.stringify({
                 t: "dm",
                 op,
                 ...data
@@ -2489,14 +2489,14 @@ function joinDeathmatch({
             if (life.aborted) return;
             clearTimeout(wait);
             clearTimeout(deadline);
-            if (!unloading && ws ? .readyState === 1 && (joining || admission)) send2("leave", {
+            if (!unloading && ws ?.readyState === 1 && (joining || admission)) send2("leave", {
                 failed
             });
-            link ? .abort();
+            link ?.abort();
             attempt.abort();
             if (document.pointerLockElement && modal2.contains(document.pointerLockElement)) document.exitPointerLock();
             try {
-                play ? .dispose()
+                play ?.dispose()
             } finally {
                 play = admission = flight = null;
                 for (const el of [...modal2.children])
@@ -2512,9 +2512,9 @@ function joinDeathmatch({
             }
             forgetEntry();
             stopFlight(true);
-            host ? .stopCue ? .();
+            host ?.stopCue ?.();
             if (!intro.waiting) {
-                modal2.querySelector(".dm-load") ? .remove();
+                modal2.querySelector(".dm-load") ?.remove();
                 intro = entrance(modal2, signal);
                 modal2.querySelector(".dm-loading").append(retry)
             }
@@ -2535,7 +2535,7 @@ function joinDeathmatch({
         }
 
         function spawn() {
-            if (life.aborted || !play || !admission || ready || ws ? .readyState !== 1) return;
+            if (life.aborted || !play || !admission || ready || ws ?.readyState !== 1) return;
             play.reseat(admission.id);
             progress(98, "Finding a safe entrance");
             ready = true;
@@ -2566,7 +2566,7 @@ function joinDeathmatch({
                     compact
                 });
                 if (life.aborted) {
-                    run ? .dispose();
+                    run ?.dispose();
                     return
                 }
                 play = run;
@@ -2581,7 +2581,7 @@ function joinDeathmatch({
         function connect2() {
             if (life.aborted) return;
             const current = arenaSocket2();
-            if (current ? .readyState !== 1) {
+            if (current ?.readyState !== 1) {
                 intro.status("Reconnecting to your house\u2026");
                 wait = setTimeout(connect2, 300);
                 return
@@ -2633,7 +2633,7 @@ function joinDeathmatch({
                     play.message(m);
                     if (m.op === "spawn" && intro.waiting && !life.aborted) {
                         clearTimeout(deadline);
-                        host ? .stopCue ? .();
+                        host ?.stopCue ?.();
                         intro.progress(100, "");
                         intro.reveal();
                         if (phone && seat) {
@@ -2680,14 +2680,14 @@ function actionKeys(key) {
 function scoreLine(key, r) {
     if (key === "stones") return r.finish != null ? r.finish.toFixed(2) + " s" : (r.steps ? r.score : r.progress) + " / " + bridge.rows + " panes";
     if (key === "standoff") {
-        const marks = r.marks ? ? r.score;
+        const marks = r.marks ?? r.score;
         return marks + (marks === 1 ? " mark" : " marks") + "  \xB7  " + r.hits + (r.hits === 1 ? " hit" : " hits")
     }
-    return (r.outAt != null ? "Out" : r.hp + " HP") + "  \xB7  " + (r.progress ? ? r.score) + " KO"
+    return (r.outAt != null ? "Out" : r.hp + " HP") + "  \xB7  " + (r.progress ?? r.score) + " KO"
 }
 
 function showOrder(v) {
-    return v.key === "stones" ? (a, b) => (a.finish ? ? Infinity) - (b.finish ? ? Infinity) || b.progress - a.progress || Number(a.outAt != null) - Number(b.outAt != null) : v.key === "standoff" ? (a, b) => a.marks - b.marks || b.hits - a.hits : (a, b) => (b.outAt ? ? Infinity) - (a.outAt ? ? Infinity) || b.progress - a.progress || b.hp - a.hp || b.hits - a.hits
+    return v.key === "stones" ? (a, b) => (a.finish ?? Infinity) - (b.finish ?? Infinity) || b.progress - a.progress || Number(a.outAt != null) - Number(b.outAt != null) : v.key === "standoff" ? (a, b) => a.marks - b.marks || b.hits - a.hits : (a, b) => (b.outAt ?? Infinity) - (a.outAt ?? Infinity) || b.progress - a.progress || b.hp - a.hp || b.hits - a.hits
 }
 
 function showHud(root, name3) {
@@ -2710,12 +2710,12 @@ function showHud(root, name3) {
     return (state, pre) => {
         const v = state.circuit,
             h = v.showdown;
-        box2.hidden = !h || state.kind !== "round" || !!pre || !!state.quick ? .waiting;
+        box2.hidden = !h || state.kind !== "round" || !!pre || !!state.quick ?.waiting;
         if (box2.hidden) return;
-        const me = v.bodies[state.me ? .id],
+        const me = v.bodies[state.me ?.id],
             ownResult = showingOwnResult(me, v.time);
         const id = me && (!me.done || ownResult) ? state.me.id : arenaLook.follow;
-        const b = v.bodies[id] ? ? me;
+        const b = v.bodies[id] ?? me;
         if (!b) {
             box2.hidden = true;
             return
@@ -2762,15 +2762,15 @@ function showHud(root, name3) {
             health.style.transform = "scaleX(" + b.hp / 100 + ")"
         }
         if (ownResult || watch && !id) {
-            const finished = me ? .finish != null;
+            const finished = me ?.finish != null;
             head = finished ? "Bridge cleared" : "Out";
             call = finished ? me.finish.toFixed(2) + " s" : stones ? "Glass broke" : "Knocked out";
             first = stones ? "Your route" : first;
             tone = finished ? "good" : "danger";
             amount = 0
         } else if (watch) {
-            head = me ? .finish != null ? "Finished \xB7 Watching" : me ? "Out \xB7 Watching" : "Watching";
-            call = state.roster.find(p => p.id === id) ? .name || name3(id);
+            head = me ?.finish != null ? "Finished \xB7 Watching" : me ? "Out \xB7 Watching" : "Watching";
+            call = state.roster.find(p => p.id === id) ?.name || name3(id);
             amount = 0;
             tone = "idle"
         }
@@ -2883,7 +2883,7 @@ function seekConsole(root, name3) {
         g.globalAlpha = 1;
         g.save();
         g.translate(cx, cz);
-        const local = b === v.bodies[state.me ? .id] && !b.done;
+        const local = b === v.bodies[state.me ?.id] && !b.done;
         g.rotate(local ? -arenaLook.angle : Math.PI - b.yaw);
         g.fillStyle = "#fff5df";
         g.strokeStyle = "#152524";
@@ -2901,8 +2901,8 @@ function seekConsole(root, name3) {
     }
 
     function update(next) {
-        const v = next ? .circuit,
-            show = !!v ? .seek ? .pad && next.kind === "round" && !next.quick ? .waiting;
+        const v = next ?.circuit,
+            show = !!v ?.seek ?.pad && next.kind === "round" && !next.quick ?.waiting;
         state = show ? next : null;
         panel.hidden = !show;
         if (!show) {
@@ -2928,10 +2928,10 @@ function seekConsole(root, name3) {
         if (!state || document.hidden) return;
         const v = state.circuit,
             gs = v.seek,
-            own = v.bodies[state.me ? .id],
+            own = v.bodies[state.me ?.id],
             watching = !own || own.done || own.away;
-        const id = watching ? arenaLook.follow ? ? Object.keys(v.bodies).find(k => !v.bodies[k].done && !v.bodies[k].away) : state.me.id;
-        const b = v.bodies[id] ? ? own;
+        const id = watching ? arenaLook.follow ?? Object.keys(v.bodies).find(k => !v.bodies[k].done && !v.bodies[k].away) : state.me.id;
+        const b = v.bodies[id] ?? own;
         const now = performance.now(),
             t = v.time + Math.min(.3, (now - stamp) / 1e3),
             left = Math.max(0, Math.ceil(gs.deadline - t));
@@ -2941,19 +2941,19 @@ function seekConsole(root, name3) {
         panel.dataset.urgent = String(!safe && left <= 7);
         text(legLabel, gs.leg + "/3");
         text(time2, left + "s");
-        const health = b ? .hp ? ? 0;
+        const health = b ?.hp ?? 0;
         hpBar.setAttribute("aria-valuenow", health);
         hpBar.firstChild.style.transform = "scaleX(" + health / 100 + ")";
         text(hp, String(health));
-        text(ammo, String(b ? .ammo ? ? 0));
+        text(ammo, String(b ?.ammo ?? 0));
         panel.style.setProperty("--hurt", b ? String(Math.max(0, .56 - (t - b.hurtAt) * .68)) : 0);
         panel.classList.toggle("maze-confirm", !!b && t - b.hitAt < .19);
         const changed = gs.leg === 1 ? t : t - (gs.leg - 1) * 30;
         const announce = watching || changed < 3.4 || safe && t - b.stampAt < 2.5 || !safe && left <= 5;
         small.parentElement.hidden = !announce || state.now < v.go;
         if (watching) {
-            text(small, [own ? .reason ? ? "Spectating", gs.heat === 1 ? "Back in round 2" : "Final round"].join("  \xB7  "));
-            text(title, id ? "Watching " + (state.roster.find(p => p.id === id) ? .name ? ? name3(id)) : "Round over")
+            text(small, [own ?.reason ?? "Spectating", gs.heat === 1 ? "Back in round 2" : "Final round"].join("  \xB7  "));
+            text(title, id ? "Watching " + (state.roster.find(p => p.id === id) ?.name ?? name3(id)) : "Round over")
         } else {
             text(small, safe ? "CHECKED IN" : "SIGNAL " + String(gs.leg).padStart(2, "0"));
             text(title, safe ? "Stay on the pad for shelter" : left <= 5 ? "Signal closing" : "Reach the helipad")
@@ -2996,34 +2996,34 @@ function royaleHud(root, name3) {
     function update(s) {
         current = s;
         stamp = performance.now();
-        const v = s ? .circuit,
-            g = v ? .tag,
-            roundLive = s ? .kind === "round" && !s.quick ? .waiting;
-        root.classList.toggle("tag-round", !!(g || v ? .crown || v ? .lava || v ? .seek) && roundLive);
-        root.classList.toggle("seek-round", !!v ? .seek && roundLive);
-        root.classList.toggle("royale-board", !!v ? .royale && !roundLive && !s.quick ? .waiting);
-        round.hidden = !roundLive || !v ? .royale;
-        if (!round.hidden) text2(round, "ROUND " + v.royale.number + " / " + v.royale.count + (s.me ? "   \xB7   " + (s.roster.find(r => r.id === s.me.id) ? .total ? ? 0) + " PTS" : "   \xB7   SPECTATING"));
-        hud.classList.toggle("crown-strip", !!v ? .crown);
-        if (roundLive && v ? .lava) {
-            const out = v.bodies[s.me ? .id] ? .done;
+        const v = s ?.circuit,
+            g = v ?.tag,
+            roundLive = s ?.kind === "round" && !s.quick ?.waiting;
+        root.classList.toggle("tag-round", !!(g || v ?.crown || v ?.lava || v ?.seek) && roundLive);
+        root.classList.toggle("seek-round", !!v ?.seek && roundLive);
+        root.classList.toggle("royale-board", !!v ?.royale && !roundLive && !s.quick ?.waiting);
+        round.hidden = !roundLive || !v ?.royale;
+        if (!round.hidden) text2(round, "ROUND " + v.royale.number + " / " + v.royale.count + (s.me ? "   \xB7   " + (s.roster.find(r => r.id === s.me.id) ?.total ?? 0) + " PTS" : "   \xB7   SPECTATING"));
+        hud.classList.toggle("crown-strip", !!v ?.crown);
+        if (roundLive && v ?.lava) {
+            const out = v.bodies[s.me ?.id] ?.done;
             hud.hidden = shade.hidden = true;
             hint.hidden = !out;
             hint.classList.remove("ready");
             if (out) text2(hint, "Out this round  \xB7  Spectating");
             return
         }
-        if (roundLive && v ? .crown) {
+        if (roundLive && v ?.crown) {
             const crown = v.crown,
-                id2 = s.me ? .id,
+                id2 = s.me ?.id,
                 owned = !!id2 && id2 === crown.carrier;
             hud.hidden = false;
             shade.hidden = true;
             hud.classList.toggle("holding", owned);
             hud.classList.remove("critical");
-            text2(display, owned ? "Your crown" : crown.carrier ? s.roster.find(p => p.id === crown.carrier) ? .name || name3(crown.carrier) : "Free crown");
+            text2(display, owned ? "Your crown" : crown.carrier ? s.roster.find(p => p.id === crown.carrier) ?.name || name3(crown.carrier) : "Free crown");
             text2(detail, owned ? "Every second scores" : crown.carrier ? id2 ? "Catch the wearer to steal" : "Crown wearer" : "Run into the crown");
-            const score = v.bodies[id2] ? .score;
+            const score = v.bodies[id2] ?.score;
             text2(clock, score == null ? "" : score + " pts");
             hint.hidden = true;
             return
@@ -3032,20 +3032,20 @@ function royaleHud(root, name3) {
             shade.hidden = hint.hidden = hud.hidden = true;
             return
         }
-        const id = s.me ? .id,
+        const id = s.me ?.id,
             b = v.bodies[id],
             carrier = g.carrier === id && !!id;
-        const displayName = key => s.roster.find(row => row.id === key) ? .name || name3(key);
+        const displayName = key => s.roster.find(row => row.id === key) ?.name || name3(key);
         const who = g.carrier ? displayName(g.carrier) : "";
         hud.hidden = false;
         shade.hidden = !carrier || s.now < v.go;
         hud.classList.toggle("holding", carrier);
         text2(display, carrier ? "YOU HAVE IT" : who || "ALL CLEAR");
-        text2(detail, g.alive + " left" + (b ? .done ? "   /   Spectating" : s.spectating ? "   /   Watching" : ""));
+        text2(detail, g.alive + " left" + (b ?.done ? "   /   Spectating" : s.spectating ? "   /   Watching" : ""));
         let msg = "";
         if (s.now >= v.go) {
             if (g.blast && v.time - g.blast.at < 1.65) msg = g.blast.id === id ? "Out this round  \xB7  0 pts" : displayName(g.blast.id) + " is out";
-            else if (b ? .done) msg = v.royale ? .next ? "Back in " + events[v.royale.next].name : "Watching the survivors";
+            else if (b ?.done) msg = v.royale ?.next ? "Back in " + events[v.royale.next].name : "Watching the survivors";
             else if (b && b.y >= roofY - .1 && bridges.some(p => p.timed && inside(p, b.x, b.z, 2.7) && bridgeState(p, v.time) === "warning")) msg = "Bridge opening  \xB7  Jump!";
             else if (carrier) msg = g.target ? "Pass to " + displayName(g.target) + "  \xB7  " + (matchMedia("(pointer:coarse)").matches ? "Tap Pass" : "Click / " + shortcut("interact")) : "Get close to pass";
             else if (g.last === id && g.protect > v.time) msg = "Passed  \xB7  Safe from a return";
@@ -3062,7 +3062,7 @@ function royaleHud(root, name3) {
             v = s.circuit,
             g = v.tag;
         if (v.crown) {
-            const me2 = v.bodies[s.me ? .id],
+            const me2 = v.bodies[s.me ?.id],
                 target = v.crown.carrier ? v.bodies[v.crown.carrier] : {
                     x: 0,
                     z: 0
@@ -3076,7 +3076,7 @@ function royaleHud(root, name3) {
         const left = Math.max(0, g.until - v.time - elapsed);
         text2(clock, g.carrier ? (left < 5 ? left.toFixed(1) : Math.ceil(left)) + "s" : "");
         hud.classList.toggle("critical", !!g.carrier && left < 3);
-        const me = v.bodies[s.me ? .id],
+        const me = v.bodies[s.me ?.id],
             it = v.bodies[g.carrier];
         if (it && me && it !== me && !me.done) {
             const bearing = Math.atan2(it.x - me.x, me.z - it.z) + arenaLook.angle;
@@ -3098,9 +3098,9 @@ function clashFeedback(emit) {
     const pending = [];
 
     function predict(s, now) {
-        const v = s ? .circuit,
-            b = v ? .bodies[s.me ? .id];
-        if (!prior || v ? .key !== "village" || s.kind !== "round" || s.now < v.go || !b || b.done || b.respawnAt || b.reloadAt || !b.hp) return;
+        const v = s ?.circuit,
+            b = v ?.bodies[s.me ?.id];
+        if (!prior || v ?.key !== "village" || s.kind !== "round" || s.now < v.go || !b || b.done || b.respawnAt || b.reloadAt || !b.hp) return;
         if (v.capture && (b.stun > v.time || b.away || b.captive || b.carrier || b.dropAt || v.capture.resume > v.time || v.capture.over)) return;
         if (now < lock || b.ammo <= pending.length || b.readyAt > v.time + Math.min(.1, (now - sampled) / 1e3) + .002) return;
         pending.push(now);
@@ -3109,10 +3109,10 @@ function clashFeedback(emit) {
     }
 
     function update(s, now) {
-        const v = s ? .circuit,
-            id = s ? .me ? .id;
-        const key = v ? .key === "village" && s.kind === "round" && !s.replay ? [s.epoch, s.serial, id].join("/") : "";
-        if (!key || key !== token || v.time < prior ? .time) {
+        const v = s ?.circuit,
+            id = s ?.me ?.id;
+        const key = v ?.key === "village" && s.kind === "round" && !s.replay ? [s.epoch, s.serial, id].join("/") : "";
+        if (!key || key !== token || v.time < prior ?.time) {
             token = key;
             highest = 0;
             lock = 0;
@@ -3121,9 +3121,9 @@ function clashFeedback(emit) {
             if (!token) return
         }
         const me = v.bodies[id],
-            last = prior ? .bodies[id];
+            last = prior ?.bodies[id];
         sampled = now;
-        if (v.capture ? .round !== prior ? .capture ? .round) {
+        if (v.capture ?.round !== prior ?.capture ?.round) {
             pending.length = 0;
             lock = 0
         }
@@ -3152,7 +3152,7 @@ function clashFeedback(emit) {
             }
         }
         let confirm = "";
-        for (const trace of v.traces ? ? []) {
+        for (const trace of v.traces ?? []) {
             if (trace.id <= highest) continue;
             highest = trace.id;
             if (prior && trace.by === id && trace.hit) confirm = trace.scored ? "score" : confirm || "hit"
@@ -3172,7 +3172,7 @@ function drawMusic(context) {
     let track, request2, ready, buffer, owner, go;
 
     function stop() {
-        request2 ? .abort();
+        request2 ?.abort();
         request2 = null;
         if (track) {
             track.stop();
@@ -3183,7 +3183,7 @@ function drawMusic(context) {
 
     function update(q) {
         const ctx = context();
-        if (!(q ? .reveal || q ? .preview) || !ctx || document.hidden) {
+        if (!(q ?.reveal || q ?.preview) || !ctx || document.hidden) {
             if (track || request2) stop();
             return
         }
@@ -3192,7 +3192,7 @@ function drawMusic(context) {
             owner = ctx;
             buffer = null
         }
-        if (!buffer && !request2 && Date.now() > (ready ? ? 0)) {
+        if (!buffer && !request2 && Date.now() > (ready ?? 0)) {
             const job = request2 = new AbortController;
             fetch("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/audio/mix/draw.mp3", {
                 signal: job.signal
@@ -3251,10 +3251,10 @@ function showdownCues(context, permitted) {
     };
 
     function update(s, follow, angle = 0) {
-        const v = s ? .circuit,
-            h = v ? .showdown,
+        const v = s ?.circuit,
+            h = v ?.showdown,
             ctx = context();
-        if (!h || s.kind !== "round" || s.quick ? .waiting || s.quick ? .reveal || !permitted() || document.hidden || ctx ? .state !== "running") {
+        if (!h || s.kind !== "round" || s.quick ?.waiting || s.quick ?.reveal || !permitted() || document.hidden || ctx ?.state !== "running") {
             if (token) reset();
             return
         }
@@ -3264,7 +3264,7 @@ function showdownCues(context, permitted) {
             token = round;
             bank.warm(v.key)
         }
-        const id = follow ? ? s.me ? .id,
+        const id = follow ?? s.me ?.id,
             b = v.bodies[id],
             prior = prev;
         prev = v;
@@ -3272,8 +3272,8 @@ function showdownCues(context, permitted) {
         const mix = gameMix(ctx),
             t = v.time,
             last = prior.showdown,
-            me = v.bodies[s.me ? .id],
-            own = prior.bodies[s.me ? .id];
+            me = v.bodies[s.me ?.id],
+            own = prior.bodies[s.me ?.id];
         const dark = h.light === "dark",
             duel = v.key === "standoff";
 
@@ -3351,7 +3351,7 @@ function showdownCues(context, permitted) {
                 bank.play("land", p.gain * .27, p.pan);
                 if (pid === id) sweep(438 + r.progress * 18, 443 + r.progress * 18, .28, .14)
             }
-            if (b.act === "jump" && prior.bodies[id] ? .act !== "jump") mix.cue("vault", .27);
+            if (b.act === "jump" && prior.bodies[id] ?.act !== "jump") mix.cue("vault", .27);
             return
         }
         if (duel) {
@@ -3412,7 +3412,7 @@ function showdownCues(context, permitted) {
             if (r.act === "jump") continue;
             const dist = Math.hypot(r.x - past.x, r.z - past.z);
             if (!dist || dist > 2.3) continue;
-            const stride = (strides.get(pid) ? ? 0) + dist;
+            const stride = (strides.get(pid) ?? 0) + dist;
             strides.set(pid, stride % 1.63);
             if (stride >= 1.63 && (self2 || count++ < 2)) {
                 bank.play(++stepNumber % 2 ? "step1" : "step2", p.gain * (self2 ? .14 : dark ? .3 : .14), p.pan, .85 + stepNumber % 5 * .06)
@@ -3577,8 +3577,8 @@ function seekSound(context) {
     }
 
     function update(state, follow, angle = 0) {
-        const v = state ? .circuit;
-        if (!v ? .seek || state.kind !== "round" || state.quick ? .waiting || document.hidden) {
+        const v = state ?.circuit;
+        if (!v ?.seek || state.kind !== "round" || state.quick ?.waiting || document.hidden) {
             stop();
             return
         }
@@ -3592,13 +3592,13 @@ function seekSound(context) {
             for (const f of files2) audioFile(c, f)
         }
         if (!bed && !bedPending) startBed(c);
-        const id = watchState(state, follow) ? .focus ? ? state.me ? .id,
+        const id = watchState(state, follow) ?.focus ?? state.me ?.id,
             ear = v.bodies[id];
         if (!ear) return;
-        const me = state.me ? .id,
+        const me = state.me ?.id,
             own = v.bodies[me],
-            previousOwn = last ? .bodies[me];
-        if (own ? .done && previousOwn && !previousOwn.done && v.time >= last.time && v.time - last.time < .9) {
+            previousOwn = last ?.bodies[me];
+        if (own ?.done && previousOwn && !previousOwn.done && v.time >= last.time && v.time - last.time < .9) {
             cue(c, "shriek", .23, 1.45, .84, 0, 1900, .83);
             tone(c, 83, 33, .33, .18)
         }
@@ -3610,7 +3610,7 @@ function seekSound(context) {
             feet.clear();
             sight.clear()
         }
-        const view = state.me ? .id === id ? angle : ear.yaw + Math.PI;
+        const view = state.me ?.id === id ? angle : ear.yaw + Math.PI;
         const space = (p, key2) => {
             const x = p.x - ear.x,
                 z = p.z - ear.z,
@@ -3646,7 +3646,7 @@ function seekSound(context) {
             intro = true;
             if (t < 3) announce(c, gs.heat === 1 ? "open" : "final")
         }
-        if (!spokenWarning && left <= 5 && left > 2 && ear.stamped !== gs.leg && !ear.done && id === state.me ? .id) {
+        if (!spokenWarning && left <= 5 && left > 2 && ear.stamped !== gs.leg && !ear.done && id === state.me ?.id) {
             spokenWarning = true;
             announce(c, "warn")
         }
@@ -3658,7 +3658,7 @@ function seekSound(context) {
         for (const m of gs.monsters) {
             const a = space(m, m.type);
             pressure = Math.max(pressure, Math.max(0, 1 - a.d / 9) * (a.filter < 1e3 ? .43 : 1));
-            const old = last ? .seek.monsters.find(n2 => n2.type === m.type);
+            const old = last ?.seek.monsters.find(n2 => n2.type === m.type);
             if (!cut && old && (old.swipeAt !== m.swipeAt || old.hitAt !== m.hitAt) && t - lastShriek > 2.2 && a.d < 10) {
                 lastShriek = t;
                 cue(c, "shriek", .26 * a.volume, .86, 1.23, a.pan, a.filter, .86 + (m.type === "smile" ? .23 : 0))
@@ -3670,7 +3670,7 @@ function seekSound(context) {
         }
         for (const [pid, b] of Object.entries(v.bodies)) {
             if (b.done || b.away) continue;
-            const old = last ? .bodies[pid],
+            const old = last ?.bodies[pid],
                 self2 = pid === id,
                 dx = old ? Math.hypot(b.x - old.x, b.z - old.z) : 0;
             const a = self2 ? {
@@ -3701,7 +3701,7 @@ function seekSound(context) {
                 if (self2 && b.hitAt !== old.hitAt) tone(c, 310, 170, .09, .095)
             }
         }
-        const prior = last ? .bodies[id];
+        const prior = last ?.bodies[id];
         if (!cut && prior) {
             if (prior.lamp !== ear.lamp) tone(c, 760, 260, .032, .06, "triangle");
             if (ear.stampAt !== prior.stampAt) {
@@ -3757,7 +3757,7 @@ function tagCues(context) {
         gain.gain.setValueAtTime(1e-4, at);
         gain.gain.exponentialRampToValueAtTime(level, at + attack);
         gain.gain.exponentialRampToValueAtTime(1e-4, at + duration2);
-        const stereo = pan && c.createStereoPanner ? .();
+        const stereo = pan && c.createStereoPanner ?.();
         src.connect(filter).connect(gain);
         if (stereo) {
             stereo.pan.value = pan;
@@ -3774,15 +3774,15 @@ function tagCues(context) {
         src.start(at, Math.random() * .1, duration2)
     }
     return (s, follow, angle = 0) => {
-        const v = s ? .circuit,
-            g = v ? .tag;
-        if (!g || s.kind !== "round" || s.quick ? .waiting || s.now < v.go || document.hidden) {
+        const v = s ?.circuit,
+            g = v ?.tag;
+        if (!g || s.kind !== "round" || s.quick ?.waiting || s.now < v.go || document.hidden) {
             if (token) stop();
             return
         }
         const key = s.epoch + "/" + s.serial,
             t = v.time,
-            me = v.bodies[s.me ? .id];
+            me = v.bodies[s.me ?.id];
         if (token !== key) {
             stop();
             token = key;
@@ -3800,15 +3800,15 @@ function tagCues(context) {
         }
         if (g.passes !== lastPass) {
             lastPass = g.passes;
-            const close3 = g.carrier === s.me ? .id || g.last === s.me ? .id;
+            const close3 = g.carrier === s.me ?.id || g.last === s.me ?.id;
             effect(.15, 2900, close3 ? .32 : .105, .018);
             effect(.098, 490, close3 ? .75 : .19, .003, .038)
         }
-        if (me ? .launch >= 0 && me.launch !== lastLaunch) {
+        if (me ?.launch >= 0 && me.launch !== lastLaunch) {
             lastLaunch = me.launch;
             if (t - lastLaunch < .35) effect(.41, 1200, .42, .065)
         }
-        if (me ? .boost > t) {
+        if (me ?.boost > t) {
             if (t > lastBoost) effect(.35, 1800, .29, .055);
             lastBoost = me.boost
         }
@@ -3818,7 +3818,7 @@ function tagCues(context) {
             nextTick = t;
             turn = g.turn
         }
-        const listener = v.bodies[follow] ? ? (me && !me.done ? me : it);
+        const listener = v.bodies[follow] ?? (me && !me.done ? me : it);
         const dx = it.x - listener.x,
             dz = it.z - listener.z,
             d = Math.hypot(dx, dz);
@@ -3858,12 +3858,12 @@ function nazarMix(s, prior, follow, angle = 0) {
             bodies,
             time: time2
         } = v;
-    const me = s.me ? .id,
+    const me = s.me ?.id,
         own = bodies[me];
-    const id = follow ? ? (own && !own.done ? me : Object.keys(bodies).find(k => !bodies[k].done));
-    const listener = bodies[id] ? ? own;
+    const id = follow ?? (own && !own.done ? me : Object.keys(bodies).find(k => !bodies[k].done));
+    const listener = bodies[id] ?? own;
     const rate = listener ? nazarPitch(listener.z) : 1;
-    const same = prior ? .epoch === s.epoch && prior.serial === s.serial && prior.circuit.go === v.go;
+    const same = prior ?.epoch === s.epoch && prior.serial === s.serial && prior.circuit.go === v.go;
     const before = same ? prior.circuit : null;
     const events2 = [];
     if (time2 - signal.since < .3 && (!before || before.signal.since !== signal.since)) {
@@ -3873,7 +3873,7 @@ function nazarMix(s, prior, follow, angle = 0) {
             late: Math.max(0, time2 - signal.since)
         })
     }
-    if (before && own ? .finish != null && before.bodies[me] ? .finish == null && time2 - own.finish < .4) {
+    if (before && own ?.finish != null && before.bodies[me] ?.finish == null && time2 - own.finish < .4) {
         events2.push({
             cue: "safe"
         })
@@ -3881,9 +3881,9 @@ function nazarMix(s, prior, follow, angle = 0) {
     let best = 0,
         pan = 0;
     for (const [key, body] of Object.entries(bodies)) {
-        if (body.outAt == null || time2 - body.outAt > .36 || before ? .bodies[key] ? .outAt != null) continue;
-        const dx = body.x - (listener ? .x ? ? 0),
-            dz = body.z - (listener ? .z ? ? 0);
+        if (body.outAt == null || time2 - body.outAt > .36 || before ?.bodies[key] ?.outAt != null) continue;
+        const dx = body.x - (listener ?.x ?? 0),
+            dz = body.z - (listener ?.z ?? 0);
         const distance = Math.hypot(dx, dz);
         const level = key === me ? 1 : key === id ? .9 : .67 / (1 + distance * .042);
         if (level > best) {
@@ -3901,7 +3901,7 @@ function nazarMix(s, prior, follow, angle = 0) {
     return {
         events: events2,
         rate,
-        air: listener ? .done ? 0 : air * (1 + .23 * pressure)
+        air: listener ?.done ? 0 : air * (1 + .23 * pressure)
     }
 }
 var grass = surfaces.indexOf("grass");
@@ -3952,7 +3952,7 @@ function nazarSound(context) {
             })
         }
         if (bank || performance.now() < retryAt) return;
-        raw ? ? = fetch("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/audio/nazar-court.wav?v=stereo1").then(r => {
+        raw ??= fetch("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/audio/nazar-court.wav?v=stereo1").then(r => {
             if (!r.ok) throw Error("Nazar effects unavailable");
             return r.arrayBuffer()
         }).catch(() => {
@@ -4017,7 +4017,7 @@ function nazarSound(context) {
             turnSeconds,
             until
         } = signal;
-        const backFacing = light === "green" && time2 >= since + (turnSeconds ? ? .64) && time2 < until;
+        const backFacing = light === "green" && time2 >= since + (turnSeconds ?? .64) && time2 < until;
         if (!listening || !backFacing) {
             stopGreen();
             return
@@ -4044,7 +4044,7 @@ function nazarSound(context) {
         src.onended = () => {
             src.disconnect();
             gain.disconnect();
-            if (bus ? .green === src) bus.green = null
+            if (bus ?.green === src) bus.green = null
         };
         src.start(t, 0, length)
     }
@@ -4070,9 +4070,9 @@ function nazarSound(context) {
     function footfall({
         detail
     }) {
-        if (!bus || !steps || document.hidden || prior ? .circuit.signal.light === "red" || bus.ctx.state !== "running") return;
+        if (!bus || !steps || document.hidden || prior ?.circuit.signal.light === "red" || bus.ctx.state !== "running") return;
         if (!detail.own && bus.sources.size >= 9) return;
-        const variant = ((bus.variants.get(detail.id) ? ? 0) + 1 + Math.floor(Math.random() * 4)) % 5;
+        const variant = ((bus.variants.get(detail.id) ?? 0) + 1 + Math.floor(Math.random() * 4)) % 5;
         bus.variants.set(detail.id, variant);
         const step = grassContact(detail, variant);
         play(step, steps, [step.offset, .84, 1])
@@ -4106,7 +4106,7 @@ function nazarSound(context) {
             sources.delete(src);
             src.disconnect();
             gain.disconnect();
-            stereo ? .disconnect()
+            stereo ?.disconnect()
         };
         const length = cue === "turn" ? Math.min(duration2, (duration2 - late) * rate) : duration2;
         if (length < duration2) {
@@ -4118,18 +4118,18 @@ function nazarSound(context) {
     }
 
     function update(s, follow, angle) {
-        if (!s || s.kind !== "round" || s.circuit ? .key !== "nazar" || s.replay || document.hidden) {
+        if (!s || s.kind !== "round" || s.circuit ?.key !== "nazar" || s.replay || document.hidden) {
             stop();
             return
         }
         const ctx = context();
         load(ctx);
-        if (!bank || ctx ? .state !== "running" || s.quick ? .waiting || s.now < s.circuit.go) {
+        if (!bank || ctx ?.state !== "running" || s.quick ?.waiting || s.now < s.circuit.go) {
             stop();
             return
         }
-        if (bus && (bus.ctx !== ctx || prior ? .epoch !== s.epoch || prior ? .serial !== s.serial || prior ? .circuit.go !== s.circuit.go)) stop();
-        bus ? ? = start(ctx);
+        if (bus && (bus.ctx !== ctx || prior ?.epoch !== s.epoch || prior ?.serial !== s.serial || prior ?.circuit.go !== s.circuit.go)) stop();
+        bus ??= start(ctx);
         const {
             air,
             events: events2,
@@ -4194,7 +4194,7 @@ function clashSound(context, enabled) {
             for (let i = data.length - 1; i >= 0; i--) {
                 const r = i - Math.round(rate * (indoor ? .043 : .081)),
                     q = i - Math.round(rate * (indoor ? .087 : .128));
-                data[i] += (data[r] ? ? 0) * (indoor ? .21 : .095) + (data[q] ? ? 0) * .09
+                data[i] += (data[r] ?? 0) * (indoor ? .21 : .095) + (data[q] ?? 0) * .09
             }
         cache.set(key, buffer);
         return buffer
@@ -4221,8 +4221,8 @@ function clashSound(context, enabled) {
         src.playbackRate.value = .97 + Math.random() * .06;
         let pan = null;
         if (remote2) {
-            const x = b.x - (listener ? .x ? ? 0),
-                z = b.z - (listener ? .z ? ? 0),
+            const x = b.x - (listener ?.x ?? 0),
+                z = b.z - (listener ?.z ?? 0),
                 distance = Math.max(1, Math.hypot(x, z));
             gain.gain.value = .5 / (1 + distance * .19);
             if (audio.createStereoPanner) {
@@ -4236,7 +4236,7 @@ function clashSound(context, enabled) {
         src.onended = () => {
             src.disconnect();
             gain.disconnect();
-            pan ? .disconnect()
+            pan ?.disconnect()
         };
         src.start()
     }
@@ -4244,7 +4244,7 @@ function clashSound(context, enabled) {
 var files;
 
 function loadLoops() {
-    return files ? ? = Promise.all(["idle", "load"].map(async id => {
+    return files ??= Promise.all(["idle", "load"].map(async id => {
         const res = await fetch("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/mitti-" + id + ".wav");
         if (!res.ok) throw Error("Engine sample " + res.status);
         return res.arrayBuffer()
@@ -4281,7 +4281,7 @@ function motor(ctx, buffers, master) {
         update(b, level, balance) {
             const at = ctx.currentTime,
                 speed = Math.abs(b.speed),
-                load = Math.abs(b.throttle ? ? 0);
+                load = Math.abs(b.throttle ?? 0);
             const spin = Math.abs(b.drift || 0) * load * (1 - (b.rearLock || 0));
             const blend = clamp(speed / 23 * .64 + load * .58 + spin * .5, 0, 1);
             const rates = [.9 + speed * .022 + load * .2, .95 + speed * .022 + load * .19 + spin * .42];
@@ -4506,19 +4506,19 @@ function arenaAudio(context) {
 
     function stopTrack() {
         track = "";
-        mix ? .stopAll();
+        mix ?.stopAll();
         slideAt = -Infinity
     }
 
     function soundtrack(s) {
         const audio = context(),
-            v = s ? .circuit,
-            key = v ? .key;
-        if (!Object.hasOwn(score, key) || s.kind !== "round" || s.quick ? .reveal || s.quick ? .waiting || !(inDirt ? dirtEnabled : enabled) || document.hidden || audio ? .state !== "running") {
+            v = s ?.circuit,
+            key = v ?.key;
+        if (!Object.hasOwn(score, key) || s.kind !== "round" || s.quick ?.reveal || s.quick ?.waiting || !(inDirt ? dirtEnabled : enabled) || document.hidden || audio ?.state !== "running") {
             if (track) stopTrack();
             return
         }
-        mix ? ? = gameMix(audio);
+        mix ??= gameMix(audio);
         if (track !== key) {
             stopTrack();
             track = key
@@ -4532,12 +4532,12 @@ function arenaAudio(context) {
                 const left = v.tag.until - v.time;
                 if (!v.tag.carrier) volume *= .4;
                 else if (left < 3) volume *= .47;
-                else if (v.tag.carrier === s.me ? .id) volume *= 1.12
+                else if (v.tag.carrier === s.me ?.id) volume *= 1.12
             }
             if (v.crown) {
                 const c = v.crown;
                 if (c.grabbedAt != null && v.time - c.grabbedAt < .68) volume *= .58;
-                else if (c.carrier === s.me ? .id) volume *= 1.1;
+                else if (c.carrier === s.me ?.id) volume *= 1.1;
                 else if (!c.carrier) volume *= .72
             }
         }
@@ -4612,37 +4612,37 @@ function arenaAudio(context) {
     });
 
     function update(s, follow, angle) {
-        inDirt = s ? .circuit ? .key === "mitti";
+        inDirt = s ?.circuit ?.key === "mitti";
         const sound = inDirt ? dirtEnabled : enabled;
-        film2.update(sound ? s ? .quick : null);
-        if (s ? .quick ? .preview || s ? .quick ? .reveal) s = null;
+        film2.update(sound ? s ?.quick : null);
+        if (s ?.quick ?.preview || s ?.quick ?.reveal) s = null;
         soundtrack(s);
         extra.update(enabled ? s : null, follow, angle);
         seek(enabled ? s : null, follow, angle);
         tag(enabled ? s : null, follow, angle);
         nazar.update(enabled ? s : null, follow, angle);
-        const p = s ? .circuit.bodies[s.me ? .id],
-            v = s ? .circuit,
+        const p = s ?.circuit.bodies[s.me ?.id],
+            v = s ?.circuit,
             prior = previous;
-        if (v ? .crown && s.kind === "round") {
-            if (lastCrown ? .round === v.go && v.crown.changes !== lastCrown.changes && v.crown.carrier) play("coronation");
+        if (v ?.crown && s.kind === "round") {
+            if (lastCrown ?.round === v.go && v.crown.changes !== lastCrown.changes && v.crown.carrier) play("coronation");
             lastCrown = {
                 round: v.go,
                 changes: v.crown.changes
             }
         } else lastCrown = null;
-        samples.update(v ? .showdown ? null : s, follow, angle);
-        if (dirtEnabled && !document.hidden && inDirt && s.kind === "round") dirt.update(context(), v, follow ? ? s.me ? .id);
+        samples.update(v ?.showdown ? null : s, follow, angle);
+        if (dirtEnabled && !document.hidden && inDirt && s.kind === "round") dirt.update(context(), v, follow ?? s.me ?.id);
         else dirt.stop();
         previous = p && s.kind === "round" ? {
             p,
             epoch: s.epoch,
             serial: s.serial,
-            shot: v.hostShot ? .start,
-            pass: v.tag ? .passes,
-            blast: v.tag ? .blast ? .at
+            shot: v.hostShot ?.start,
+            pass: v.tag ?.passes,
+            blast: v.tag ?.blast ?.at
         } : null;
-        if (v ? .showdown || !previous || prior ? .epoch !== s.epoch || prior ? .serial !== s.serial || s.quick ? .waiting || s.now < v.go || v.key === "village" || v.lava || v.seek) return;
+        if (v ?.showdown || !previous || prior ?.epoch !== s.epoch || prior ?.serial !== s.serial || s.quick ?.waiting || s.now < v.go || v.key === "village" || v.lava || v.seek) return;
         if (v.signal) {
             if (p.finish != null && prior.p.finish == null) play("finish");
             return
@@ -4661,7 +4661,7 @@ function arenaAudio(context) {
         if (p.done && !b.done && !p.away) play("finish");
         else if (p.signature > b.signature) play("power");
         else if (p.hit && !b.hit) play("hit");
-        else if (v.hostShot ? .target === s.me ? .id && v.time < v.hostShot.impact && prior.shot !== v.hostShot.start) play("vaar");
+        else if (v.hostShot ?.target === s.me ?.id && v.time < v.hostShot.impact && prior.shot !== v.hostShot.start) play("vaar");
         else if (v.key === "mitti") {
             if (p.lap > b.lap) play("mark")
         } else if ((p.progress > b.progress || p.score > b.score && ["vault", "dive", "paint", "village"].includes(v.key)) && performance.now() - lastCue > 450) {
@@ -4703,9 +4703,9 @@ function arenaAudio(context) {
     }
 }
 var villageTitle = (v, tag) => v.key === "village" ? mapNames[v.map] + "   /   " + tag : tag;
-var ordinal = n2 => n2 + (["th", "st", "nd", "rd"][n2] ? ? "th");
+var ordinal = n2 => n2 + (["th", "st", "nd", "rd"][n2] ?? "th");
 var castById = new Map(cast.map(p => [p.id, p]));
-var name = id => castById.get(id) ? .name ? ? id;
+var name = id => castById.get(id) ?.name ?? id;
 var label = (node2, text2) => {
     if (node2.textContent !== text2) node2.textContent = text2
 };
@@ -4806,7 +4806,7 @@ var metric = {
     paint: "paint pts",
     forge: "survival pts"
 };
-var boardCompare = (a, b) => Number(b.played ? ? false) - Number(a.played ? ? false) || b.score - a.score || (a.finish ? ? Infinity) - (b.finish ? ? Infinity) || (a.falls ? ? 0) - (b.falls ? ? 0);
+var boardCompare = (a, b) => Number(b.played ?? false) - Number(a.played ?? false) || b.score - a.score || (a.finish ?? Infinity) - (b.finish ?? Infinity) || (a.falls ?? 0) - (b.falls ?? 0);
 var ranked = (rows, compare) => {
     rows.sort(compare);
     let rank = 1;
@@ -4867,7 +4867,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     <details class="match-credits"><summary>Credits</summary><small class="seek-credit" hidden>Maze, hunters, helipad, sidearm and audio \xB7 <a href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/maze/credits.txt" target="_blank" rel="noopener">Asset credits</a></small><small class="lava-credit" hidden><a href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/lava/credits.txt" target="_blank" rel="noopener">Lava model and sound credits</a></small><small class="tag-credit" hidden><a href="https://sketchfab.com/3d-models/round-bomb-2148b02dd8c948f797903f75988d8717" target="_blank" rel="noopener">Round Bomb</a> by Rectus \xB7 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Textures compressed, scaled and lit for play.</small><small class="village-credit"  hidden>Pistol by <a href="https://sketchfab.com/3d-models/low-poly-9mm-hand-gun-fb6414897d944ab1ac396ee89df167ba" target="_blank" rel="noopener">Duane\u2019s Mind</a>. Village by <a href="https://sketchfab.com/3d-models/slum-area-village-lowpoly-b6877a2e54b844c5b96bc5eab80f2512" target="_blank" rel="noopener">00amza</a> \xB7 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted for play.</small><small class="guide-host-credit" hidden>Salman model by <a href="https://sketchfab.com/3d-models/salman-khan-3d-model-tiger-zinda-hai-sketchfab-d4b6274063ee4420893c655cac58c26c" target="_blank" rel="noopener">sunnykhude</a> \xB7 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Textures adapted and posed in game.</small><small class="dirt-credit" hidden>XP Turbo S \xB7 Dirt and sky by <a href="https://polyhaven.com/a/brown_mud">Poly Haven</a>. Engine loops by <a href="https://opengameart.org/content/racing-car-engine-sound-loops">domasx2</a>. Track by <a href="https://sketchfab.com/3d-models/motocross-track-6efea36bd8ac4f8db5b4a9d766d23da9">mobilexcopter</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Track adapted for racing.</small></details>`;
     const elements = new Map;
     const el = q => {
-        if (!elements.has(q)) elements.set(q, root.querySelector(q) ? ? overview.querySelector(q));
+        if (!elements.has(q)) elements.set(q, root.querySelector(q) ?? overview.querySelector(q));
         return elements.get(q)
     };
     const btn = k => el('[data-c="' + k + '"]');
@@ -4904,11 +4904,11 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         if (document.hidden) return;
         if (event === "fire") arenaLook.impulse++;
         updateVillage.effect(event, body);
-        audio.clash(event === "delivery" ? "score" : event, body, listener, arenaLook.angle, ["bank", "house"].includes(s ? .circuit.map))
+        audio.clash(event === "delivery" ? "score" : event, body, listener, arenaLook.angle, ["bank", "house"].includes(s ?.circuit.map))
     });
     btn("crouch").onclick = () => controls2.toggleCrouch();
     btn("reload").onclick = () => controls2.action("reload");
-    for (const key of ["jump", "dive", "fire", "signature"]) btn(key).onclick = () => controls2.action(s ? .circuit.key === "stones" && key === "jump" ? "leftPane" : s ? .circuit.seek && key === "fire" ? "mazeFire" : (s ? .circuit.tag || s ? .circuit.crown) && key === "dive" ? "slide" : key);
+    for (const key of ["jump", "dive", "fire", "signature"]) btn(key).onclick = () => controls2.action(s ?.circuit.key === "stones" && key === "jump" ? "leftPane" : s ?.circuit.seek && key === "fire" ? "mazeFire" : (s ?.circuit.tag || s ?.circuit.crown) && key === "dive" ? "slide" : key);
     btn("view").onclick = () => controls2.changeView();
     const viewport = document.getElementById("viewport");
     btn("grid-retry").onclick = () => {
@@ -4923,8 +4923,8 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     const mic = btn("mic");
     const releaseMic = holdButton(mic, () => window.dispatchEvent(new Event("race-mic-down")), () => window.dispatchEvent(new Event("race-mic-up")));
     const grab = btn("rope");
-    const releaseGrab = holdButton(grab, () => s ? .circuit.knockout ? .edition >= 4 ? controls2.holdGrab(true) : controls2.action("rope"), () => {
-        if (s ? .circuit.knockout ? .edition >= 4) controls2.holdGrab(false)
+    const releaseGrab = holdButton(grab, () => s ?.circuit.knockout ?.edition >= 4 ? controls2.holdGrab(true) : controls2.action("rope"), () => {
+        if (s ?.circuit.knockout ?.edition >= 4) controls2.holdGrab(false)
     });
     grab.onclick = e => {
         if (e.detail === 0) controls2.action("rope")
@@ -4938,20 +4938,20 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     const releaseBrake = holdButton(handbrake, () => controls2.handbrake(true), () => controls2.handbrake(false));
     const use = btn("use");
     const releaseUse = holdButton(use, () => {
-        if (s ? .circuit.showdown) {
+        if (s ?.circuit.showdown) {
             controls2.action(s.circuit.key === "stones" ? "rightPane" : "fire");
             return
         }
-        if (s ? .circuit.lava) {
+        if (s ?.circuit.lava) {
             controls2.action("push");
             return
         }
-        if (s ? .circuit.tag) {
+        if (s ?.circuit.tag) {
             controls2.action("pass");
             return
         }
         controls2.use(true);
-        if (s ? .circuit.key === "paint" || s ? .circuit.key === "village") controls2.action("fire")
+        if (s ?.circuit.key === "paint" || s ?.circuit.key === "village") controls2.action("fire")
     }, () => controls2.use(false));
 
     function releasePads() {
@@ -4969,7 +4969,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     use.onkeydown = e => {
         if (e.code === "Enter" || e.code === "Space") {
             e.preventDefault();
-            if (s ? .circuit.showdown) controls2.action(s.circuit.key === "stones" ? "rightPane" : "fire");
+            if (s ?.circuit.showdown) controls2.action(s.circuit.key === "stones" ? "rightPane" : "fire");
             else controls2.use(true)
         }
     };
@@ -4993,10 +4993,10 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     }
     btn("follow").onclick = () => cycleView(1);
     viewport.addEventListener("pointerdown", e => {
-        if (!e.target.closest ? .("button,a") && e.pointerType === "mouse" && (e.button === 0 || e.button === 2) && spectator()) e.stopImmediatePropagation()
+        if (!e.target.closest ?.("button,a") && e.pointerType === "mouse" && (e.button === 0 || e.button === 2) && spectator()) e.stopImmediatePropagation()
     }, true);
     viewport.addEventListener("mousedown", e => {
-        if (!e.target.closest ? .("button,a") && (e.button === 0 || e.button === 2) && cycleView(e.button === 0 ? 1 : -1)) {
+        if (!e.target.closest ?.("button,a") && (e.button === 0 || e.button === 2) && cycleView(e.button === 0 ? 1 : -1)) {
             e.preventDefault();
             e.stopImmediatePropagation()
         }
@@ -5020,7 +5020,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     btn("guide").onclick = openMenu;
 
     function showArtwork(v) {
-        const art = v.key === "village" ? clashPoster(v.map) : briefs[v.key] ? .art ? ? v.key;
+        const art = v.key === "village" ? clashPoster(v.map) : briefs[v.key] ?.art ?? v.key;
         if (overview.dataset.art === art) return;
         overview.dataset.art = art;
         el(".match-art").style.backgroundImage = 'url("https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/cards/' + art + '.webp")'
@@ -5034,8 +5034,8 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         btn("dirt-restart").hidden = btn("dirt-exit").hidden = !s.practice;
         if (s.practice) {
             const back2 = document.querySelector("#practice-bar a");
-            btn("dirt-exit").href = back2 ? .href ? ? "/mini-game";
-            label(btn("dirt-exit"), back2 ? .textContent.replace(/^\u2190\s*/, "") || "All games")
+            btn("dirt-exit").href = back2 ?.href ?? "/mini-game";
+            label(btn("dirt-exit"), back2 ?.textContent.replace(/^\u2190\s*/, "") || "All games")
         }
         for (const detail of overview.querySelectorAll("details")) detail.open = false;
         label(menuTime, hud[".race-clock time"].textContent);
@@ -5043,10 +5043,10 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             tag: !!(v.tag || v.crown || v.lava || v.showdown),
             firstOnly: !!v.seek,
             practice: !!s.practice,
-            title: brief2 ? .name ? ? events[v.key] ? .name ? ? "Game",
+            title: brief2 ?.name ?? events[v.key] ?.name ?? "Game",
             time: menuTime,
             overview,
-            mode: s.practice ? "Practice" : s.quick ? .garden ? "Garden series" : s.quick ? "Quick Match" : s.spectating ? "Spectating" : s.gardenRace ? "Garden buzzer" : "Round"
+            mode: s.practice ? "Practice" : s.quick ?.garden ? "Garden series" : s.quick ? "Quick Match" : s.spectating ? "Spectating" : s.gardenRace ? "Garden buzzer" : "Round"
         }
     }
     btn("seek-vision").onclick = () => controls2.action("flashlight");
@@ -5061,7 +5061,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
     }
     btn("scores").onclick = () => {
         dismissRoundMenu();
-        if (s ? .kind === "round" && s.circuit.key === "village") {
+        if (s ?.kind === "round" && s.circuit.key === "village") {
             btn("scores").blur();
             updateVillage.scores();
             return
@@ -5085,7 +5085,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         dismissRoundMenu();
         btn("house-return").click()
     };
-    btn("dirt-restart").onclick = () => document.querySelector("#practice-bar button") ? .click();
+    btn("dirt-restart").onclick = () => document.querySelector("#practice-bar button") ?.click();
     document.addEventListener("race-menu-toggle", () => {
         if (!s || s.kind !== "round") return;
         if (updateVillage.close()) return;
@@ -5100,10 +5100,10 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         openMenu()
     });
     window.addEventListener("keydown", e => {
-        if (s ? .kind !== "round" || reservedChord(e) || e.repeat || document.querySelector("dialog[open]") || e.target.closest ? .("input,select,textarea,[contenteditable=true]")) return;
+        if (s ?.kind !== "round" || reservedChord(e) || e.repeat || document.querySelector("dialog[open]") || e.target.closest ?.("input,select,textarea,[contenteditable=true]")) return;
         if (s.circuit.key === "village" && !(matchesKey("follow", e.code) && spectator())) return;
         if (s.circuit.key === "mitti" && !board && matchesKey("camera", e.code)) {
-            const driver = s.circuit.bodies[s.me ? .id];
+            const driver = s.circuit.bodies[s.me ?.id];
             if (!driver || driver.done) {
                 e.preventDefault();
                 controls2.changeView()
@@ -5173,7 +5173,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
                 description.textContent = option.description;
                 b.append(title, description);
                 b.onclick = () => {
-                    if (s ? .circuit.ballot ? .eligible) {
+                    if (s ?.circuit.ballot ?.eligible) {
                         send2({
                             t: "competition",
                             action: "ruleVote",
@@ -5203,8 +5203,8 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             final = s.kind === "end";
         card.hidden = replayOpen || !(board || results || final);
         drawBallot(v);
-        const person = castById.get(s.me ? .id),
-            kit = signatures[s.me ? .id],
+        const person = castById.get(s.me ?.id),
+            kit = signatures[s.me ?.id],
             portrait2 = el(".race-kit");
         portrait2.hidden = !(s.kind === "house" && !ballot.hidden && person && kit);
         if (!portrait2.hidden && portrait2.dataset.actor !== person.id) {
@@ -5225,12 +5225,12 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         label(el(".race-card h3"), final ? s.champions.length ? s.champions.map(name).join(" & ") + (s.champions.length === 1 ? " wins" : " share the win") : "Tournament complete" : results ? events[v.key].name : "Standings");
         if (v.royale && results) {
             const countdown = Math.max(0, Math.ceil((s.until - s.now) / 1e3));
-            const winners = s.champions.map(id => s.roster.find(r => r.id === id) ? .name || name(id));
+            const winners = s.champions.map(id => s.roster.find(r => r.id === id) ?.name || name(id));
             label(el(".card-kicker"), interval ? "ROUND " + v.royale.number + " / " + v.royale.count + "    \xB7    " + events[v.key].name.toUpperCase() + "    /    EARNED + TOTAL" : "BAKCHOD ROYALE    /    " + (s.quick ? "PUBLIC HOUSE" : "BACK TO HOUSE") + " IN " + countdown + "s");
             label(el(".race-card h3"), interval ? events[v.royale.next].name + " in " + countdown + "s" : !winners.length ? "No points scored" : winners.length > 1 ? "Shared victory" : winners[0] + " wins")
         }
         if (v.key === "mitti" && results) {
-            const own = v.results.find(r => r.id === s.me ? .id);
+            const own = v.results.find(r => r.id === s.me ?.id);
             if (own) label(el(".race-card h3"), ordinal(own.rank) + " place  \xB7  " + (own.finish != null ? finishTime(own.finish) : "Time up"))
         }
         if (v.key === "village" && results) {
@@ -5243,7 +5243,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             if (v.key === "mitti" && r.finish != null) return finishTime(r.finish);
             if (v.signal) return r.finish != null ? r.finish.toFixed(2) + " s" : r.outAt != null ? "Out" : results ? "Time up" : r.progress.toFixed(1) + " m";
             if (v.capture) return r.score + (r.score === 1 ? " delivery" : " deliveries");
-            const unit = metric[v.key] ? ? "pts";
+            const unit = metric[v.key] ?? "pts";
             return r.finish != null ? r.finish.toFixed(1) + " s" : r.score + " " + (r.score === 1 ? unit.replace(/s$/, "") : unit)
         };
         let rows;
@@ -5252,7 +5252,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             id,
             ...b
         })), (a, b) => b.score - a.score).map(r => [r.id, r.rank, r.score + " pts", v.crown.carrier === r.id ? "Wearing the crown" : ""]);
-        else if (v.royale && s.kind === "round") rows = ranked(s.roster.filter(p => p.status === "active"), (a, b) => b.total - a.total).map(r => [r.id, r.rank, r.total + " pts", v.bodies[r.id] ? .outAt != null ? "Out" : ""]);
+        else if (v.royale && s.kind === "round") rows = ranked(s.roster.filter(p => p.status === "active"), (a, b) => b.total - a.total).map(r => [r.id, r.rank, r.total + " pts", v.bodies[r.id] ?.outAt != null ? "Out" : ""]);
         else if (v.seek && s.kind === "round") rows = ranked(Object.entries(v.bodies).map(([id, b]) => ({
             id,
             ...b
@@ -5269,13 +5269,13 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             id,
             ...b
         })), (a, b) => Number(a.done) - Number(b.done)).map(r => [r.id, r.rank, r.done ? "Out" : v.tag.carrier === r.id ? "Carrying" : "Running", ""]);
-        else if (results) rows = v.results.map(r => [r.id, r.rank, score(v.key === "village" ? v.bodies[r.id] ? ? r : r), "+" + r.award + " pts"]);
+        else if (results) rows = v.results.map(r => [r.id, r.rank, score(v.key === "village" ? v.bodies[r.id] ?? r : r), "+" + r.award + " pts"]);
         else if (s.kind === "round") rows = ranked(Object.entries(v.bodies).map(([id, b]) => ({
             id,
             ...b
-        })), v.key === "mitti" ? (a, b) => (a.place ? ? Infinity) - (b.place ? ? Infinity) || boardCompare(a, b) : v.signal ? (a, b) => Number(a.outAt != null) - Number(b.outAt != null) || boardCompare(a, b) : boardCompare).map(r => [r.id, r.rank, score(r), ""]);
+        })), v.key === "mitti" ? (a, b) => (a.place ?? Infinity) - (b.place ?? Infinity) || boardCompare(a, b) : v.signal ? (a, b) => Number(a.outAt != null) - Number(b.outAt != null) || boardCompare(a, b) : boardCompare).map(r => [r.id, r.rank, score(r), ""]);
         else rows = ranked(s.roster.filter(p => p.status === "active"), (a, b) => b.total - a.total || b.wins - a.wins).map(r => [r.id, r.rank, r.total + " pts", r.wins ? r.wins + " won" : ""]);
-        const hash = JSON.stringify([s.me ? .id, rows, (v.signal || v.crown || v.tag || v.lava || v.showdown || v.seek || v.key === "mitti") && s.roster.map(p => p.name)]);
+        const hash = JSON.stringify([s.me ?.id, rows, (v.signal || v.crown || v.tag || v.lava || v.showdown || v.seek || v.key === "mitti") && s.roster.map(p => p.name)]);
         if (hash !== rowKey) {
             rowKey = hash;
             el(".race-card ol").replaceChildren(...rows.map(([id, rank, value, award2]) => {
@@ -5285,11 +5285,11 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
                     amount = document.createElement("b");
                 n2.className = "place";
                 n2.textContent = String(rank).padStart(2, "0");
-                const playerName = (v.signal || v.crown || v.tag || v.lava || v.showdown || v.seek || v.key === "mitti") && s.roster.find(p => p.id === id) ? .name;
+                const playerName = (v.signal || v.crown || v.tag || v.lava || v.showdown || v.seek || v.key === "mitti") && s.roster.find(p => p.id === id) ?.name;
                 const display = playerName || name(id);
-                who.textContent = display + (s.me ? .id === id && display !== "You" ? " \xB7 You" : "");
+                who.textContent = display + (s.me ?.id === id && display !== "You" ? " \xB7 You" : "");
                 amount.textContent = value + (award2 ? "   /   " + award2 : "");
-                li.classList.toggle("mine", s.me ? .id === id);
+                li.classList.toggle("mine", s.me ?.id === id);
                 li.append(n2, who, amount);
                 return li
             }))
@@ -5303,12 +5303,12 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         royal.update(next);
         updateVillage(next);
         feedback.update(next, performance.now());
-        const villageRound = next ? .circuit ? .key === "village" && next.kind === "round";
-        const leavingChase = (s ? .circuit.signal || s ? .circuit.tag || s ? .circuit.crown || s ? .circuit.lava || s ? .circuit.showdown || s ? .circuit.seek) && s.kind === "round" && !(next ? .circuit.key === s.circuit.key && next.kind === "round");
+        const villageRound = next ?.circuit ?.key === "village" && next.kind === "round";
+        const leavingChase = (s ?.circuit.signal || s ?.circuit.tag || s ?.circuit.crown || s ?.circuit.lava || s ?.circuit.showdown || s ?.circuit.seek) && s.kind === "round" && !(next ?.circuit.key === s.circuit.key && next.kind === "round");
         if ((leavingChase || !villageRound && document.body.classList.contains("in-village")) && document.pointerLockElement === viewport) document.exitPointerLock();
         root.classList.toggle("village-round", villageRound);
         document.body.classList.toggle("in-village", villageRound);
-        if (s ? .kind === "round" && (!next || next.kind !== "round" || s.epoch !== next.epoch || s.serial !== next.serial)) {
+        if (s ?.kind === "round" && (!next || next.kind !== "round" || s.epoch !== next.epoch || s.serial !== next.serial)) {
             releasePads();
             dismissRoundMenu()
         }
@@ -5328,7 +5328,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         const v = s.circuit,
             knockout = v.knockout,
             level = knockout && summitLevels[knockout.level],
-            id = s.me ? .id,
+            id = s.me ?.id,
             b = v.bodies[id],
             spec = events[v.key],
             house = s.kind === "house",
@@ -5339,12 +5339,12 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         root.classList.toggle("sh-round", !!v.showdown && s.kind === "round");
         root.classList.toggle("nazar-round", nazar && s.kind === "round");
         const lamp = el(".nazar-light");
-        lamp.hidden = !nazar || s.kind !== "round" || s.now < v.go || s.quick ? .waiting === true;
+        lamp.hidden = !nazar || s.kind !== "round" || s.now < v.go || s.quick ?.waiting === true;
         if (nazar) {
             const light = v.signal.light;
             lamp.dataset.light = light;
             label(lamp.querySelector("strong"), light === "green" ? "Run" : light === "amber" ? "Stop" : "Freeze");
-            label(lamp.querySelector("span"), b ? .done ? b.outAt != null ? "Out" : "Safe" : s.spectating ? "Watching" : "")
+            label(lamp.querySelector("span"), b ?.done ? b.outAt != null ? "Out" : "Safe" : s.spectating ? "Watching" : "")
         }
         const driving = dirt && s.kind === "round";
         const obstacle = !!level && s.kind === "round",
@@ -5358,7 +5358,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         btn("watch-exit").hidden = !s.spectating;
         if (raceMenu) {
             label(el("[data-split-first]"), driving ? "POS" : "HEAT");
-            label(el("[data-split-second]"), driving ? "LAP" : knockout ? .level === 2 ? "FINISHED" : "QUALIFIED")
+            label(el("[data-split-second]"), driving ? "LAP" : knockout ?.level === 2 ? "FINISHED" : "QUALIFIED")
         }
         if (obstacle) {
             label(el("[data-rank]"), String(knockout.level + 1));
@@ -5368,13 +5368,13 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         }
         if (!driving && !replayOpen && s.kind === "round") {
             const observed = watchState(s, arenaLook.follow);
-            arenaLook.follow = observed ? .focus ? ? null
+            arenaLook.follow = observed ?.focus ?? null
         }
         const watch = driving ? dirtWatch(v, id, phase === s.epoch + "/" + s.serial ? arenaLook.follow : null) : null;
         const banner = el(".dirt-result"),
             watchBar = el(".dirt-watch");
-        banner.hidden = !watch ? .celebrate;
-        watchBar.hidden = !watch ? .watching;
+        banner.hidden = !watch ?.celebrate;
+        watchBar.hidden = !watch ?.watching;
         if (driving) {
             const driver = v.bodies[watch.focus],
                 rank = watch.rank;
@@ -5385,44 +5385,44 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             label(el("[data-split-first]"), watch.watching ? "LIVE POS" : "POS");
             label(el("[data-rank]"), String(rank));
             label(el("[data-field]"), "/ " + watch.field);
-            label(el("[data-lap]"), String(driver ? .lap ? ? 1));
-            label(el(".dirt-speed strong"), String(Math.round(Math.abs(driver ? .speed ? ? 0) * 3.6)));
+            label(el("[data-lap]"), String(driver ?.lap ?? 1));
+            label(el(".dirt-speed strong"), String(Math.round(Math.abs(driver ?.speed ?? 0) * 3.6)));
             label(el("[data-limit]"), "/ " + laps);
             if (watch.celebrate) {
                 label(el(".dirt-result strong"), ordinal(watch.place) + " place");
                 label(el(".dirt-result time"), finishTime(b.finish))
             }
             if (watch.watching) {
-                const who = s.roster.find(p => p.id === watch.focus) ? .name || name(watch.focus);
+                const who = s.roster.find(p => p.id === watch.focus) ?.name || name(watch.focus);
                 label(el(".dirt-watch small"), watch.place && !watch.celebrate ? "Finished " + ordinal(watch.place) + "   /   " + finishTime(b.finish) : "DirtRush");
                 label(el(".dirt-watch strong"), driver && !driver.done && !driver.away ? "Watching " + who : "Waiting for results")
             }
             const slip = el(".dirt-slip"),
-                slide = Math.abs(b ? .drift ? ? 0);
+                slide = Math.abs(b ?.drift ?? 0);
             slip.hidden = !active2 || b.airborne || b.speed < 3 || slide < (slip.hidden ? .16 : .09) && b.rearLock < .4;
             if (!slip.hidden) label(slip, slide >= .09 ? "Drift" : "Handbrake")
         }
-        const tag = obstacle ? [summitMaps[knockout.mapIndex] ? .name, level.name].filter(Boolean).join(" \xB7 ") : villageRound ? mapNames[v.map] : nazar ? "Red Light, Green Light" : briefs[v.key] ? .tag ? ? spec ? .place ? ? "";
+        const tag = obstacle ? [summitMaps[knockout.mapIndex] ?.name, level.name].filter(Boolean).join(" \xB7 ") : villageRound ? mapNames[v.map] : nazar ? "Red Light, Green Light" : briefs[v.key] ?.tag ?? spec ?.place ?? "";
         label(el(".guide-course"), tag);
         if (villageRound && dialog.open && menuTime.isConnected) showArtwork(v);
         const village = v.key === "village";
         focus.hidden = !village || !active2;
         if (village) focus.setAttribute("aria-pressed", String(arenaLook.zoom));
         btn("seek-vision").hidden = !(v.seek && active2);
-        btn("seek-vision").setAttribute("aria-pressed", String(!!b ? .lamp));
-        label(btn("seek-vision"), (matchMedia("(pointer:coarse)").matches ? "" : shortcut("seekVision") + " \xB7 ") + "Light " + (b ? .lamp ? "on" : "off"));
+        btn("seek-vision").setAttribute("aria-pressed", String(!!b ?.lamp));
+        label(btn("seek-vision"), (matchMedia("(pointer:coarse)").matches ? "" : shortcut("seekVision") + " \xB7 ") + "Light " + (b ?.lamp ? "on" : "off"));
         btn("reload").hidden = !village || !active2;
         btn("crouch").hidden = !(village || v.seek) || !active2;
-        btn("crouch").setAttribute("aria-pressed", String(!!b ? .crouched));
+        btn("crouch").setAttribute("aria-pressed", String(!!b ?.crouched));
         label(btn("scores"), village && matchMedia("(pointer:fine)").matches ? "Tab  \xB7  Scores" : "Standings");
         el(".village-credit").hidden = !village;
         el(".dirt-credit").hidden = !dirt;
         btn("view").hidden = !driving && !((village || tagGame) && active2);
         label(btn("view").querySelector("kbd"), shortcut("camera"));
         btn("view").setAttribute("aria-label", village || tagGame ? "Change view" : settings.camera === "first" ? "Switch to chase camera" : "Switch to cockpit camera");
-        mic.hidden = s.practice || document.getElementById("speak") ? .dataset.connected !== "true" || settings.voiceMode === "off";
+        mic.hidden = s.practice || document.getElementById("speak") ?.dataset.connected !== "true" || settings.voiceMode === "off";
         if (!mic.hidden) {
-            const on = document.getElementById("speak") ? .classList.contains("active");
+            const on = document.getElementById("speak") ?.classList.contains("active");
             mic.setAttribute("aria-pressed", String(on));
             label(mic, touchControls ? on ? "On air" : "Mic" : on ? "Speaking" : (settings.voiceMode === "hold" ? "Hold mic" : "Mic") + " \xB7 " + shortcut("voice"));
             mic.setAttribute("aria-label", settings.voiceMode === "hold" ? "Hold to talk" : "Toggle microphone")
@@ -5441,17 +5441,17 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             controls2.clear();
             if (!house) {
                 reset();
-                if (document.pointerLockElement && !(village && v.capture ? .round > 1)) document.exitPointerLock()
+                if (document.pointerLockElement && !(village && v.capture ?.round > 1)) document.exitPointerLock()
             }
-            if (spec) course = makeCourse(v.key, v.seed, knockout ? .level ? ? -1, knockout ? .edition ? ? 1, knockout ? .mapIndex ? ? v.map)
+            if (spec) course = makeCourse(v.key, v.seed, knockout ?.level ?? -1, knockout ?.edition ?? 1, knockout ?.mapIndex ?? v.map)
         }
         circuitReplay.record(s);
         audio.update(s, arenaLook.follow, arenaLook.angle);
         const rule = v.rule,
             kit = signatures[id],
-            ability = v.self ? .signature;
-        label(hud[".race-info small"], s.quick ? .garden ? "GARDEN SERIES" : s.quick ? "QUICK MATCH" : dirt ? "GARDEN BUZZER   /   DIRT CIRCUIT" : level && s.kind === "round" ? (summitMaps[knockout.mapIndex] ? .name ? ? "BIGG BOSS 20") + "   /   HEAT 0" + (knockout.level + 1) + " OF 03" : s.gardenRace ? "GARDEN BUZZER   /   RESULTS" : s.houseGame ? "DAY " + s.houseDay + "  /  HOUSE MINIGAME" : s.practice ? "MINIGAME PRACTICE" : house ? "BIGG BOSS 20   /   HOUSE" : s.kind === "end" ? "BIGG BOSS 20   /   FINAL" : "DAY " + s.day + "   /   ROUND " + String(v.index + 1).padStart(2, "0") + " OF 10");
-        label(hud[".race-info h2"], house ? "House gathering" : s.kind === "end" ? "Final standings" : level ? .name ? ? spec.name);
+            ability = v.self ?.signature;
+        label(hud[".race-info small"], s.quick ?.garden ? "GARDEN SERIES" : s.quick ? "QUICK MATCH" : dirt ? "GARDEN BUZZER   /   DIRT CIRCUIT" : level && s.kind === "round" ? (summitMaps[knockout.mapIndex] ?.name ?? "BIGG BOSS 20") + "   /   HEAT 0" + (knockout.level + 1) + " OF 03" : s.gardenRace ? "GARDEN BUZZER   /   RESULTS" : s.houseGame ? "DAY " + s.houseDay + "  /  HOUSE MINIGAME" : s.practice ? "MINIGAME PRACTICE" : house ? "BIGG BOSS 20   /   HOUSE" : s.kind === "end" ? "BIGG BOSS 20   /   FINAL" : "DAY " + s.day + "   /   ROUND " + String(v.index + 1).padStart(2, "0") + " OF 10");
+        label(hud[".race-info h2"], house ? "House gathering" : s.kind === "end" ? "Final standings" : level ?.name ?? spec.name);
         label(hud[".race-info p"], house ? "Two arenas each day. Highest total wins." : s.kind === "round" ? shorts[v.key] : spec.place);
         if (v.seek) {
             label(hud[".race-info small"], "BLACKOUT MAZE \xB7 " + v.seek.heat + "/2");
@@ -5484,24 +5484,24 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         counter.hidden = !level || s.kind !== "round";
         if (!counter.hidden) {
             label(counter, knockout.level === 2 ? "CAPTAINCY FINAL" : knockout.clockQualifier ? "BEAT THE CLOCK" : knockout.crossed + " / " + knockout.quota + " QUALIFIED");
-            const plate = b && course.switches ? .find(p => b.z < p.z + 9 && b.z > p.z - 9);
-            const open = plate ? (v.switchTimes ? .[plate.id] ? .until ? ? 0) - v.time : 0;
+            const plate = b && course.switches ?.find(p => b.z < p.z + 9 && b.z > p.z - 9);
+            const open = plate ? (v.switchTimes ?.[plate.id] ?.until ?? 0) - v.time : 0;
             const forkHint = plate && (open > 0 ? "Fast lane open \xB7 " + Math.ceil(open) + "s" : "Copper plate opens the fast lane");
             const shot = v.hostShot,
                 marked = shot && shot.target === id && v.time < shot.impact;
-            const dodged = shot ? .outcome === "dodged" && shot.target === id && v.time < shot.impact + .75;
+            const dodged = shot ?.outcome === "dodged" && shot.target === id && v.time < shot.impact + .75;
             root.classList.toggle("vaar-warning", !!marked && active2);
             label(hud[".race-info p"], !b ? s.spectating ? "Spectating" : "Eliminated \xB7 Spectating" : b.done ? knockout.level === 2 ? "Finished" : "Qualified" : marked ? "Gulal incoming \xB7 sidestep or jump" : dodged ? "Clean dodge" : forkHint || (knockout.clockQualifier ? "Beat the clock" : level.name))
         }
         hud[".race-rule"].hidden = obstacle || !rule || s.kind !== "round";
         if (rule) label(hud[".race-rule"], rule.name);
-        const newCourse = knockout ? .edition >= 4;
-        el(".guide-host-credit").hidden = !nazar && (!course ? .host || !level);
+        const newCourse = knockout ?.edition >= 4;
+        el(".guide-host-credit").hidden = !nazar && (!course ?.host || !level);
         el(".lava-credit").hidden = !v.lava;
         el(".seek-credit").hidden = !v.seek;
         el(".tag-credit").hidden = !v.tag;
-        el(".match-credits").hidden = !v.lava && !v.seek && !v.tag && !nazar && !dirt && !village && (!course ? .host || !level);
-        label(el(".guide-goal"), level ? level.goal : village && v.practiceMarks ? "Hit the practice targets. Each hit adds one point." : nazar ? "Run on green. Stop on amber and stay still on red. Cross the finish line before time runs out." : briefs[v.key] ? .goal ? ? spec ? .goal ? ? "Vote on the opening rule while everyone joins.");
+        el(".match-credits").hidden = !v.lava && !v.seek && !v.tag && !nazar && !dirt && !village && (!course ?.host || !level);
+        label(el(".guide-goal"), level ? level.goal : village && v.practiceMarks ? "Hit the practice targets. Each hit adds one point." : nazar ? "Run on green. Stop on amber and stay still on red. Cross the finish line before time runs out." : briefs[v.key] ?.goal ?? spec ?.goal ?? "Vote on the opening rule while everyone joins.");
         const throttle = shortcut(dirt ? "accelerate" : "forward") + "/" + shortcut(dirt ? "reverse" : "back");
         const steer = shortcut(dirt ? "steerLeft" : "left") + "/" + shortcut(dirt ? "steerRight" : "right");
         const driveKeys = throttle + " throttle / reverse \xB7 " + steer + " steer \xB7 " + shortcut("handbrake") + " handbrake \xB7 " + shortcut("brake") + " brake \xB7 " + shortcut("camera") + " camera";
@@ -5514,14 +5514,14 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         label(btn("dive"), tagGame ? "Slide" : "Dive");
         handbrake.hidden = !active2 || !driving;
         use.hidden = !!v.seek || nazar || !active2 || !!v.tag && v.tag.carrier !== id || !!v.crown;
-        label(use, v.key === "stones" ? "Jump right" : spec ? .action ? ? "Action");
+        label(use, v.key === "stones" ? "Jump right" : spec ?.action ?? "Action");
         btn("rope").hidden = !active2 || v.key !== "summit";
-        label(btn("rope"), newCourse ? "Hold grab" : b ? .rope ? "Drop rival" : "Grab rival");
+        label(btn("rope"), newCourse ? "Hold grab" : b ?.rope ? "Drop rival" : "Grab rival");
         btn("fire").hidden = !active2 || !(v.seek ? true : ["summit", "vault"].includes(v.key));
         label(btn("fire"), v.seek ? "Fire" : v.key === "summit" ? "Chalk shot" : "Paint shot");
         btn("house-return").hidden = !s.spectating;
         label(btn("follow"), driving ? "Next driver" + (settings.bindings.follow.length && !matchMedia("(pointer:coarse)").matches ? "  \xB7  " + shortcut("follow") : "") : "Next player");
-        btn("follow").hidden = (watchState(s, arenaLook.follow) ? .count ? ? 0) < 2;
+        btn("follow").hidden = (watchState(s, arenaLook.follow) ?.count ?? 0) < 2;
         const signature = btn("signature");
         signature.hidden = !!v.seek || nazar || tagGame || village || dirt || !active2 || !ability || !kit;
         if (!signature.hidden) {
@@ -5530,7 +5530,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             label(signature.querySelector("span"), ability.repeat || kit.name + (ability.wait > 0 ? " \xB7 " + Math.ceil(ability.wait) + "s" : ""));
             signature.setAttribute("aria-label", kit.name + (ability.ready ? " ready" : ", cooldown " + Math.ceil(ability.wait) + " seconds"))
         }
-        label(hud[".race-signal"], active2 && ability ? .hint ? ability.hint : "");
+        label(hud[".race-signal"], active2 && ability ?.hint ? ability.hint : "");
         hud[".race-stick"].hidden = !active2 || v.key === "stones";
         hud[".race-bottom"].hidden = s.kind !== "round";
         const m = hud[".race-meter"],
@@ -5548,7 +5548,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
                     prog.setAttribute("aria-label", "Race distance");
                     break;
                 case "summit":
-                    str = (knockout ? .edition >= 5 ? "STAGES CLEARED   " : "CHECKPOINT   ") + b.progress + " / " + course.goals.length + (b.rope ? "   \xB7   Holding " + name(b.rope) : "");
+                    str = (knockout ?.edition >= 5 ? "STAGES CLEARED   " : "CHECKPOINT   ") + b.progress + " / " + course.goals.length + (b.rope ? "   \xB7   Holding " + name(b.rope) : "");
                     value = b.progress / course.goals.length * 100;
                     prog.setAttribute("aria-label", "Course progress");
                     break;
@@ -5585,7 +5585,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
             if (value !== null) prog.value = value
         }
         const movement = throttle + " \xB7 " + steer + " Move";
-        const hints = village ? [movement, "Mouse look", "Click to fire", shortcut("crouch") + " crouch", shortcut("reload") + " reload"] : v.key === "rally" ? [throttle + " throttle", steer + " steer", shortcut("arenaUse") + " brake"] : [movement, "Right-drag look", shortcut("arenaUse") + " " + (spec ? .action ? ? "Action")];
+        const hints = village ? [movement, "Mouse look", "Click to fire", shortcut("crouch") + " crouch", shortcut("reload") + " reload"] : v.key === "rally" ? [throttle + " throttle", steer + " steer", shortcut("arenaUse") + " brake"] : [movement, "Right-drag look", shortcut("arenaUse") + " " + (spec ?.action ?? "Action")];
         if (level) hints.push(shortcut("dive") + " Dive", shortcut("grab") + " Grab");
         if (!village && shotGames.includes(v.key)) hints.push(shortcut("fire") + " Fire");
         if (!["dive", "rally", "village"].includes(v.key)) hints.push(shortcut("jump") + " Jump");
@@ -5620,7 +5620,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         ticker.classList.toggle("grid-wait", grid);
         const intro = el(".garden-brief"),
             introGame = briefs[v.key];
-        const showIntro = !!(introGame && s.gardenRace && !s.quick && !s.spectating && s.kind === "round" && !failed && !v.knockout ? .level && (pre > 1 || grid || loading));
+        const showIntro = !!(introGame && s.gardenRace && !s.quick && !s.spectating && s.kind === "round" && !failed && !v.knockout ?.level && (pre > 1 || grid || loading));
         if (showIntro === intro.hidden) intro.hidden = !showIntro;
         if (showIntro) {
             if (intro.dataset.key !== v.key || intro.dataset.map !== String(v.map)) {
@@ -5632,20 +5632,20 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
                 label(intro.querySelector("strong"), introGame.name);
                 label(intro.querySelector("p"), introGame.goal + " " + introGame.detail.replace("the interaction key", shortcut("arenaDoor")).replace("the handbrake", matchMedia("(pointer:coarse)").matches ? "Handbrake" : shortcut("handbrake") + " for the handbrake"))
             }
-            label(intro.querySelector("span"), loading ? "Preparing " + (viewport.dataset.dirtLoading ? ? "the grid") + "\u2026" : grid ? "Waiting for drivers" : "Starting in " + pre)
+            label(intro.querySelector("span"), loading ? "Preparing " + (viewport.dataset.dirtLoading ?? "the grid") + "\u2026" : grid ? "Waiting for drivers" : "Starting in " + pre)
         }
         const cue = el(".series-intro");
-        const briefing = !!((s.quick || v.showdown) && instructions[v.key] && s.kind === "round" && !failed && (s.quick ? .waiting || pre > 0));
+        const briefing = !!((s.quick || v.showdown) && instructions[v.key] && s.kind === "round" && !failed && (s.quick ?.waiting || pre > 0));
         if (cue.hidden === briefing) cue.hidden = !briefing;
         if (briefing) {
-            const key = [v.key, s.epoch, v.knockout ? .level, mic.hidden, settings.voiceMode, shortcut("voice")].join("/");
+            const key = [v.key, s.epoch, v.knockout ?.level, mic.hidden, settings.voiceMode, shortcut("voice")].join("/");
             if (cue.dataset.game !== key) {
                 cue.dataset.game = key;
                 label(cue.querySelector("h3"), introGame.name);
                 label(cue.querySelector("p"), instructions[v.key][0]);
                 briefControls(v.key, cue.querySelector(".series-keys"), !mic.hidden)
             }
-            const waiting = s.quick ? .waiting;
+            const waiting = s.quick ?.waiting;
             const stage = v.knockout ? "  \xB7  HEAT " + (v.knockout.level + 1) + " / 3" : "";
             label(cue.querySelector("small"), waiting ? "GETTING READY  \xB7  " + s.quick.ready + " / " + s.quick.total : !s.quick ? "PRACTICE   /   " + events[v.key].place : "GAME " + s.quick.number + " / " + s.quick.count + stage + (s.quick.bots ? "  \xB7  " + s.quick.bots + " AI" : ""));
             label(cue.querySelector("b"), waiting ? "\xB7\xB7\xB7" : String(Math.min(5, pre)));
@@ -5656,11 +5656,11 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
         btn("grid-retry").hidden = !failed;
         if (!ticker.hidden) {
             const title = loading ? "DirtRush" : grid ? "Grid ready" : v.signal && pre > 3 ? "Ready" : String(pre);
-            const subtitle = failed ? "The track could not load." : loading ? "Preparing " + (viewport.dataset.dirtLoading ? ? "starting grid") + "\u2026" : grid ? "Waiting for drivers" : v.lava ? "Stay on the rocks" : v.crown ? "Run into the crown to claim it" : v.seek ? "Follow the signal to the helipad" : v.tag ? "Run from the carrier  \xB7  Pass before zero" : v.signal ? "Run on green  \xB7  Stop on amber" : v.knockout ? v.knockout.eliminated.includes(s.me ? .id) ? "ELIMINATED \xB7 SPECTATING" : v.knockout.level > 0 ? "QUALIFIED \xB7 NEXT HEAT" : "RACE TO QUALIFY" : dirtRound ? matchMedia("(pointer:coarse)").matches ? "Tap Handbrake to drift" : shortcut("handbrake") + " handbrake  \xB7  " + shortcut("brake") + " brake" : v.rule ? v.rule.name + " \xB7 " + v.rule.description : "Get ready";
+            const subtitle = failed ? "The track could not load." : loading ? "Preparing " + (viewport.dataset.dirtLoading ?? "starting grid") + "\u2026" : grid ? "Waiting for drivers" : v.lava ? "Stay on the rocks" : v.crown ? "Run into the crown to claim it" : v.seek ? "Follow the signal to the helipad" : v.tag ? "Run from the carrier  \xB7  Pass before zero" : v.signal ? "Run on green  \xB7  Stop on amber" : v.knockout ? v.knockout.eliminated.includes(s.me ?.id) ? "ELIMINATED \xB7 SPECTATING" : v.knockout.level > 0 ? "QUALIFIED \xB7 NEXT HEAT" : "RACE TO QUALIFY" : dirtRound ? matchMedia("(pointer:coarse)").matches ? "Tap Handbrake to drift" : shortcut("handbrake") + " handbrake  \xB7  " + shortcut("brake") + " brake" : v.rule ? v.rule.name + " \xB7 " + v.rule.description : "Get ready";
             label(ticker.querySelector("strong"), title);
             label(ticker.querySelector("span"), subtitle)
         }
-        if (v.signal && s.kind === "round" && !pre && !s.quick ? .waiting) el(".nazar-light").hidden = false;
+        if (v.signal && s.kind === "round" && !pre && !s.quick ?.waiting) el(".nazar-light").hidden = false;
         if (grid && v.needsGrid && now > readyAt) {
             readyAt = now + 500;
             send2({
@@ -5671,7 +5671,7 @@ function mountCircuit(send2, host, reset, context, openGameMenu2) {
                 cmd: "gridReady"
             })
         }
-        if (s.kind === "round" && !s.quick ? .reveal && !s.quick ? .waiting && !loading && !grid && now - v.go < 550 && (!v.signal || pre > 0)) audio.countdown(phase + "/" + pre, pre);
+        if (s.kind === "round" && !s.quick ?.reveal && !s.quick ?.waiting && !loading && !grid && now - v.go < 550 && (!v.signal || pre > 0)) audio.countdown(phase + "/" + pre, pre);
         if (s.kind === "house" && !v.ready && document.getElementById("viewport").dataset.rigReady === "1" && now > readyAt) {
             readyAt = now + 800;
             send2({
@@ -5724,7 +5724,7 @@ function cakeOffset(now, from, layer, width, steady) {
 var inks = ["#ebb05e", "#71c9ac", "#f27878", "#76acdb"];
 
 function path(c, points, x, y, size, fill) {
-    if (!points ? .length) return;
+    if (!points ?.length) return;
     c.beginPath();
     points.forEach(([u, v], i) => c[i ? "lineTo" : "moveTo"](x + u / 100 * size, y + v / 100 * size));
     if (fill) {
@@ -5862,11 +5862,11 @@ function paintSet(canvas, v, now, local) {
         c.lineWidth = 4;
         c.lineJoin = "round";
         c.lineCap = "round";
-        const points = v.target ? ? local.stroke ? ? v.stroke;
+        const points = v.target ?? local.stroke ?? v.stroke;
         path(c, points, 185, 17, 270, v.target ? "#384548" : null);
         label2(c, v.target ? "STUDY THE SILHOUETTE" : v.locked ? "STROKE SEALED" : "DRAW ON THE PAPER", 320, 307, 14)
     } else if (v.key === "auction") {
-        const prize = v.pot ? ? 0;
+        const prize = v.pot ?? 0;
         for (let i = 0; i < 4; i++) {
             box(c, 85 + i * 14, 155 - i * 10, 196, 40, 18, ["#8c553a", "#b3734e", "#d69961", "#efbb79"][i])
         }
@@ -5888,19 +5888,19 @@ function paintSet(canvas, v, now, local) {
         for (let i = 0; i < 6; i++) {
             const x = 52 + i % 3 * 184,
                 y = 38 + Math.floor(i / 3) * 122,
-                n2 = v.phones ? .[i];
+                n2 = v.phones ?.[i];
             box(c, x, y, 164, 100, 12, "#33434a");
             box(c, x + 17, y + 13, 130, 19, 8, "#a59a81");
             box(c, x + 14, y + 21, 30, 13, 5, "#dfcfaf");
             box(c, x + 119, y + 21, 30, 13, 5, "#dfcfaf");
-            label2(c, i + 1 + "  " + (phoneColors[n2] ? ? "\u2014"), x + 82, y + 67, 18, inks[n2] ? ? "#9ba4a3")
+            label2(c, i + 1 + "  " + (phoneColors[n2] ?? "\u2014"), x + 82, y + 67, 18, inks[n2] ?? "#9ba4a3")
         }
     } else if (v.key === "product") {
         for (let i = 0; i < 3; i++) {
             const x = 128 + i * 192;
             box(c, x - 72, 208, 144, 33, 6, "#927d65");
             label2(c, ["LEFT", "CENTRE", "RIGHT"][i], x, 263, 13);
-            const item = v.items ? .[i];
+            const item = v.items ?.[i];
             if (item) product(c, item.prop, x, 168, item.flip);
             else label2(c, "+", x, 163, 32, "#7d8b89")
         }
@@ -6009,7 +6009,7 @@ function mountShow(submit, board, reset) {
 
     function unlock() {
         try {
-            audio ? ? = new AudioContext;
+            audio ??= new AudioContext;
             if (audio.state === "suspended") audio.resume().catch(() => {})
         } catch {}
     }
@@ -6018,7 +6018,7 @@ function mountShow(submit, board, reset) {
     });
 
     function tone(freq) {
-        if (audio ? .state !== "running") return;
+        if (audio ?.state !== "running") return;
         const o = audio.createOscillator(),
             g = audio.createGain(),
             t = audio.currentTime;
@@ -6092,7 +6092,7 @@ function mountShow(submit, board, reset) {
                 case "product":
                     slots.forEach((n2, i) => add(n2, "slot", i, i === local.slot));
                     add(local.flip ? "Facing left" : "Facing right", "flip", !local.flip, local.flip);
-                    props2.forEach((p, i) => add(p.name, "place", i, v.items[local.slot] ? .prop === i, v.items.some((x, slot) => slot !== local.slot && x ? .prop === i), {
+                    props2.forEach((p, i) => add(p.name, "place", i, v.items[local.slot] ?.prop === i, v.items.some((x, slot) => slot !== local.slot && x ?.prop === i), {
                         slot: local.slot,
                         flip: local.flip
                     }));
@@ -6112,18 +6112,18 @@ function mountShow(submit, board, reset) {
                     break
             }
         }
-        if (state.duel && state.finalists) notes.push("First to two wins \xB7 " + state.finalists.map(id => names[id] + " " + (state.wins ? .[id] ? ? 0)).join(" / "));
-        if (state.kind === "wild" && state.me ? .status === "out" && v.playing) notes.push(state.wildcardCount === 1 ? "Average at least 40 to return to the house." : "Highest wildcard score earns the return seat.");
+        if (state.duel && state.finalists) notes.push("First to two wins \xB7 " + state.finalists.map(id => names[id] + " " + (state.wins ?.[id] ?? 0)).join(" / "));
+        if (state.kind === "wild" && state.me ?.status === "out" && v.playing) notes.push(state.wildcardCount === 1 ? "Average at least 40 to return to the house." : "Highest wildcard score earns the return seat.");
         if (state.kind === "save") notes.push("The lower event score is evicted.");
         if (v.key === "product") {
             notes.push("\u2022 Include a red prop", "\u2022 " + slots[v.brief.slot] + " prop taller than the toaster", "\u2022 " + props2[v.brief.prop].name + " facing left")
         }
         if (v.key === "suitcase")
-            for (const row of v.suggestions ? ? []) notes.push(names[row.id] + " suggests " + ["Sun", "Moon", "Star"][row.value]);
-        if (v.key === "phones" && v.shared) notes.push(...v.shared.map(e => (names[e.id] ? ? e.id) + " \xB7 " + e.text));
+            for (const row of v.suggestions ?? []) notes.push(names[row.id] + " suggests " + ["Sun", "Moon", "Star"][row.value]);
+        if (v.key === "phones" && v.shared) notes.push(...v.shared.map(e => (names[e.id] ?? e.id) + " \xB7 " + e.text));
         if (v.preview) notes.push(Array.isArray(v.preview) ? "Next lanes \xB7 " + v.preview.map(i => lanes[i + 1]).join(" / ") : v.preview);
-        if (state.me ? .message) notes.push(state.me.message);
-        if (state.me ? .replay ? .length) notes.push("Replay \xB7 " + state.me.replay.join(" / "));
+        if (state.me ?.message) notes.push(state.me.message);
+        if (state.me ?.replay ?.length) notes.push("Replay \xB7 " + state.me.replay.join(" / "));
         if (v.closer) notes.push("Closer \xB7 " + names[v.closer] + " must act after halftime for +10.");
         const timedSlider = v.key === "tower" && v.playing && !v.locked && v.phase === "play";
         const signature = JSON.stringify([buttons, timedSlider]);
@@ -6162,7 +6162,7 @@ function mountShow(submit, board, reset) {
                 label3.append(input);
                 choices.prepend(label3)
             }
-            if (focus)[...choices.querySelectorAll("[data-control]")].find(b => b.dataset.control === focus) ? .focus({
+            if (focus)[...choices.querySelectorAll("[data-control]")].find(b => b.dataset.control === focus) ?.focus({
                 preventScroll: true
             })
         }
@@ -6174,7 +6174,7 @@ function mountShow(submit, board, reset) {
     }
 
     function reveal() {
-        const rows = [...view.reveal ? ? []].filter(row => view.key !== "auction" || !view.playing || row.table === view.table).sort((a, b) => b.points - a.points);
+        const rows = [...view.reveal ?? []].filter(row => view.key !== "auction" || !view.playing || row.table === view.table).sort((a, b) => b.points - a.points);
         const sig = JSON.stringify([round, view.phase, rows]);
         if (sig === revealKey) return;
         revealKey = sig;
@@ -6185,8 +6185,8 @@ function mountShow(submit, board, reset) {
         details.append(element("summary", "", view.phase === "reveal" ? "Heat results" : "Previous heat"));
         for (const row of rows) {
             const li = element("div", "show-result");
-            li.append(element("strong", "", names[row.id] ? ? row.id), element("span", "", row.label), element("b", "", "+" + row.points));
-            if (row.stroke ? .length || row.items) {
+            li.append(element("strong", "", names[row.id] ?? row.id), element("span", "", row.label), element("b", "", "+" + row.points));
+            if (row.stroke ?.length || row.items) {
                 const thumb = element("canvas", "show-thumb");
                 thumb.setAttribute("aria-label", row.stroke ? "Submitted outline" : "Submitted shelf");
                 resultArt(thumb, view.key, row);
@@ -6198,7 +6198,7 @@ function mountShow(submit, board, reset) {
     }
 
     function update(s) {
-        const v = s ? .show;
+        const v = s ?.show;
         if (!v) {
             if (!root.hidden) {
                 root.hidden = true;
@@ -6222,7 +6222,7 @@ function mountShow(submit, board, reset) {
         if (key !== round) {
             if (!round || round.split("/")[1] !== String(s.serial)) {
                 reset();
-                if (document.pointerLockElement) document.exitPointerLock ? .()
+                if (document.pointerLockElement) document.exitPointerLock ?.()
             }
             round = key;
             local = {
@@ -6235,12 +6235,12 @@ function mountShow(submit, board, reset) {
         }
         root.classList.toggle("with-stage", v.view === "3d" && document.getElementById("viewport").dataset.set === v.key);
         updateText(".show-channel", (s.practice ? "PRACTICE" : "DAY 0" + s.day) + "  /  HEAT " + (v.heat + 1) + " OF " + v.count);
-        if (v.key === "tower" && v.layers.filter(l => l.width === local.width).length >= 2) local.width = [58, 40, 24].find(w => v.layers.filter(l => l.width === w).length < 2) ? ? 40;
+        if (v.key === "tower" && v.layers.filter(l => l.width === local.width).length >= 2) local.width = [58, 40, 24].find(w => v.layers.filter(l => l.width === w).length < 2) ?? 40;
         updateText(".show-set-name", (s.duel ? "Final duel \xB7 " : s.kind === "save" ? "Eviction siren \xB7 " : s.kind === "wild" ? "Wildcard day \xB7 " : "") + v.set);
         updateText("h2", v.name);
         updateText(".show-rule", v.phase === "practice" ? how[v.key] : v.rule);
-        updateText(".show-role", v.role ? v.pod.map(k => (k.id === s.me ? .id ? "You" : names[k.id]) + " \xB7 " + k.role).join("  /  ") : v.key === "auction" && v.playing ? "Table " + v.table : "");
-        let prompt = v.phase === "practice" ? "Practice \xB7 no points" : v.phase === "reveal" ? "Judging complete" : !v.playing ? "Watching the contenders" : v.locked ? "Locked in" : v.role ? ? "Your move";
+        updateText(".show-role", v.role ? v.pod.map(k => (k.id === s.me ?.id ? "You" : names[k.id]) + " \xB7 " + k.role).join("  /  ") : v.key === "auction" && v.playing ? "Table " + v.table : "");
+        let prompt = v.phase === "practice" ? "Practice \xB7 no points" : v.phase === "reveal" ? "Judging complete" : !v.playing ? "Watching the contenders" : v.locked ? "Locked in" : v.role ?? "Your move";
         if (v.key === "tower") prompt += " \xB7 Tilt " + (v.tilt < 0 ? "\u2190 left" : "right \u2192");
         if (v.phase === "play" && v.playing) {
             if (v.key === "trolley") prompt += " \xB7 " + Math.floor(v.cart.distance) + " m \xB7 " + v.cart.eggs + " eggs \xB7 " + lanes[v.cart.corner + 1] + " in " + Math.ceil(6 - v.cart.distance % 6) + " m";
@@ -6265,15 +6265,15 @@ function mountShow(submit, board, reset) {
             token.style.width = local.width * .6 + "%";
             token.style.left = 50 + Math.max(-50, Math.min(50, pos)) * .62 + "%"
         }
-        if (state.me ? .replay ? .length && v.phase === "play") {
+        if (state.me ?.replay ?.length && v.phase === "play") {
             const replay = state.me.replay,
-                step = Math.floor((now - v.from) / ((v.pace ? ? 500) * 2)),
+                step = Math.floor((now - v.from) / ((v.pace ?? 500) * 2)),
                 tag = round + "/replay/" + step;
             if (local.replayTag !== tag) {
                 local.replayTag = tag;
                 tone([330, 415, 494, 622][
                     ["Ring", "Star", "Key", "Eye"].indexOf(replay[Math.max(0, step) % replay.length])
-                ] ? ? 330)
+                ] ?? 330)
             }
         }
         const seconds = Math.max(0, Math.ceil((end - now) / 1e3));
@@ -6304,7 +6304,7 @@ function mountShow(submit, board, reset) {
         return [((e.clientX - r.left) * 640 / r.width - 185) / 2.7, ((e.clientY - r.top) * 326 / r.height - 17) / 2.7].map(n2 => Math.max(0, Math.min(100, Math.round(n2))))
     }
     canvas.onpointerdown = e => {
-        if (view ? .key !== "drawing" || view.phase !== "play" || !view.playing || view.target || view.locked || local.drag != null) return;
+        if (view ?.key !== "drawing" || view.phase !== "play" || !view.playing || view.target || view.locked || local.drag != null) return;
         local.drag = e.pointerId;
         local.stroke = [point2(e)];
         canvas.setPointerCapture(e.pointerId);
@@ -6334,7 +6334,7 @@ function mountShow(submit, board, reset) {
         clock
     }
 }
-var name2 = id => cast.find(c => c.id === id) ? .name ? ? id ? ? "";
+var name2 = id => cast.find(c => c.id === id) ?.name ?? id ?? "";
 var byId = id => document.getElementById(id);
 var brief = ["", "Play the opening game. Its top two qualify for the captaincy trial.", "Work with your team. Complete your private objective, then nominate a rival.", "New partners, new tasks. Check the receipt before you promise your vote.", "The evicted play for one return while the house competes for semifinal seats.", "Earn one of two tickets. The first finalist to win two duels takes \u20B969 crore."];
 
@@ -6379,29 +6379,29 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         if (!state) return;
         const s = state,
             m = s.me,
-            self2 = m ? .id,
+            self2 = m ?.id,
             live = s.roster.filter(k => k.status === "active"),
             pool = live.filter(k => k.id !== self2).map(k => k.id);
         choice("target", pool);
         choice("second", s.kind === "captain" ? live.map(k => k.id) : pool);
         if (ui("second").value === ui("target").value && ui("second").options.length > 1) ui("second").selectedIndex = (ui("target").selectedIndex + 1) % ui("second").options.length;
-        const isVote = s.kind === "ballot" && m ? .status === "active",
+        const isVote = s.kind === "ballot" && m ?.status === "active",
             isCaptain = s.kind === "captain" && s.captain === self2;
         ui("nominate").hidden = !isVote;
-        ui("nominate").disabled = !!m ? .vote && !m.revise;
-        text2("nominate", m ? .vote ? "Nominated " + name2(m.vote) : "Nominate");
+        ui("nominate").disabled = !!m ?.vote && !m.revise;
+        text2("nominate", m ?.vote ? "Nominated " + name2(m.vote) : "Nominate");
         ui("assign").hidden = !isCaptain;
         ui("second").hidden = !(isCaptain || self2 === "qazi" && ["debate", "ballot"].includes(s.kind));
         ui("use").hidden = !m || m.status !== "active";
-        ui("use").disabled = !m ? .canPower || ["kanika", "rohed", "aman", "scout"].includes(self2) && !m.targets.includes(ui("target").value);
-        text2("use", m ? .used ? "Ability used today" : m ? .power.name ? ? "Ability");
+        ui("use").disabled = !m ?.canPower || ["kanika", "rohed", "aman", "scout"].includes(self2) && !m.targets.includes(ui("target").value);
+        text2("use", m ?.used ? "Ability used today" : m ?.power.name ?? "Ability");
         text2("kit", m ? (m.powerHint || m.power.move) + " " + m.power.weak : "");
-        ui("quick").hidden = m ? .status !== "active";
+        ui("quick").hidden = m ?.status !== "active";
         ui("target").hidden = !m || m.status !== "active";
-        text2("private", m ? .objective ? (m.objectiveDone ? "Completed \xB7 " : "Private objective \xB7 ") + m.objective : "");
-        text2("receipt", m ? .ownReceipt ? "Your receipt \xB7 " + m.ownReceipt : "");
-        text2("evidence", s.exhibit ? ? "");
-        text2("inbox", m ? .message ? ? "");
+        text2("private", m ?.objective ? (m.objectiveDone ? "Completed \xB7 " : "Private objective \xB7 ") + m.objective : "");
+        text2("receipt", m ?.ownReceipt ? "Your receipt \xB7 " + m.ownReceipt : "");
+        text2("evidence", s.exhibit ?? "");
+        text2("inbox", m ?.message ?? "");
         ui("poll").hidden = !s.poll;
         if (s.poll) {
             for (const [i, b] of [...ui("poll").children].entries()) {
@@ -6424,7 +6424,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
                     who = document.createElement("strong"),
                     detail = document.createElement("span");
                 who.textContent = name2(k.id) + (k.id === self2 ? " \xB7 You" : "");
-                detail.textContent = k.status === "withdrawn" ? "Withdrew" : k.status === "out" ? "Evicted" : k.tokens + " tokens \u2212 2 \xD7 " + k.votes + " = " + k.danger + "  \xB7  Team " + (k.team + 1) + (s.kind === "ballot" && s.tally ? .[k.id] ? " \xB7 " + s.tally[k.id] + " votes" : "");
+                detail.textContent = k.status === "withdrawn" ? "Withdrew" : k.status === "out" ? "Evicted" : k.tokens + " tokens \u2212 2 \xD7 " + k.votes + " = " + k.danger + "  \xB7  Team " + (k.team + 1) + (s.kind === "ballot" && s.tally ?.[k.id] ? " \xB7 " + s.tally[k.id] + " votes" : "");
                 li.append(who, detail);
                 return li
             }))
@@ -6472,12 +6472,12 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
     };
 
     function watching() {
-        return state && (!state.me || state.me.status === "out" && !state.me.task && !state.show ? .playing || state.kind === "end")
+        return state && (!state.me || state.me.status === "out" && !state.me.task && !state.show ?.playing || state.kind === "end")
     }
 
     function updateCamera() {
         const live = state.roster.filter(k => k.status === "active" || k.playing);
-        const next = watching() ? live.find(k => k.id === selectedCamera) ? .id ? ? state.champion ? ? live[0] ? .id : state.me.id;
+        const next = watching() ? live.find(k => k.id === selectedCamera) ?.id ?? state.champion ?? live[0] ?.id : state.me.id;
         if (next && cameraId !== next) {
             cameraId = next;
             setCamera(next)
@@ -6485,7 +6485,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
     }
 
     function play(value) {
-        const t = state ? .me ? .task;
+        const t = state ?.me ?.task;
         if (!t || !near || sheet.open || t.type === "wait") return;
         submit("task", {
             value,
@@ -6504,13 +6504,13 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         if (matchesKey("seasonBoard", e.code) || matchesKey("seasonPower", e.code)) {
             e.preventDefault();
             showBoard()
-        } else if (matchesKey("interact", e.code) && state.me ? .task ? .type !== "code") play();
-        else if (state.me ? .task ? .type === "code" && choiceForKey(e.code) >= 0) play(choiceForKey(e.code))
+        } else if (matchesKey("interact", e.code) && state.me ?.task ?.type !== "code") play();
+        else if (state.me ?.task ?.type === "code" && choiceForKey(e.code) >= 0) play(choiceForKey(e.code))
     }
     window.addEventListener("keydown", keys);
 
     function world(x, z) {
-        const t = state ? .me ? .task;
+        const t = state ?.me ?.task;
         if (!t) return;
         const d = Math.hypot(x - t.point.x, z - t.point.z);
         near = d <= 1.8;
@@ -6526,7 +6526,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
             panel.hidden = true;
             if (sheet.open) sheet.close();
             document.body.classList.add("in-season");
-            const target = s.me ? .status === "active" ? s.me.id : s.roster.find(r => r.status === "active") ? .id;
+            const target = s.me ?.status === "active" ? s.me.id : s.roster.find(r => r.status === "active") ?.id;
             if (target && cameraId !== target) {
                 cameraId = target;
                 setCamera(target)
@@ -6542,7 +6542,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         document.body.classList.add("in-season");
         updateCamera();
         const m = s.me,
-            t = m ? .task,
+            t = m ?.task,
             key = s.epoch + "/" + s.serial,
             changed = key !== previousKey;
         previousKey = key;
@@ -6551,19 +6551,19 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         const summary = t ? t.label : s.kind === "brief" ? brief[s.day] : s.kind === "ballot" ? "Choose one rival on the house board." : s.kind === "end" ? "Sole champion \xB7 Bigg Boss 20" : s.kind === "captain" ? name2(s.captain) + " chooses tomorrow\u2019s teams." : watching() ? "Watching the house" : s.roster.some(k => k.playing) ? "Watch the contenders." : s.news || "Open the house board.";
         text2("objective", summary);
         text2("twist", s.rule ? s.rule.join(" \xB7 ") : "");
-        const scores = s.duelScores ? .map(([k, n2]) => name2(k) + " " + n2).join(" \xB7 ");
-        const wildcard = s.kind === "wild" && m ? .status === "out" && s.show ? .playing ? s.wildcardCount === 1 ? "Qualify with a score of 40" : "Highest score wins the wildcard seat" : m ? .family === "wild" ? (s.wildcardCount === 1 ? "Qualify with 4 correct moves" : "Highest score earns the return") + " \xB7 " + (m.progress ? ? 0) + " correct" : "";
-        text2("score", scores || wildcard || (s.finalists && s.wins && s.day === 5 ? s.finalists.map(k => name2(k) + " " + (s.wins[k] ? ? 0)).join(" \u2014 ") : t ? "Your contributions \xB7 " + m.progress : ""));
+        const scores = s.duelScores ?.map(([k, n2]) => name2(k) + " " + n2).join(" \xB7 ");
+        const wildcard = s.kind === "wild" && m ?.status === "out" && s.show ?.playing ? s.wildcardCount === 1 ? "Qualify with a score of 40" : "Highest score wins the wildcard seat" : m ?.family === "wild" ? (s.wildcardCount === 1 ? "Qualify with 4 correct moves" : "Highest score earns the return") + " \xB7 " + (m.progress ?? 0) + " correct" : "";
+        text2("score", scores || wildcard || (s.finalists && s.wins && s.day === 5 ? s.finalists.map(k => name2(k) + " " + (s.wins[k] ?? 0)).join(" \u2014 ") : t ? "Your contributions \xB7 " + m.progress : ""));
         text2("bulletin", s.drawOrder ? "If both forfeit \xB7 " + s.drawOrder.map(name2).join(" / ") : s.news || "");
-        text2("feedback", m ? .note || "");
-        text2("message", m ? .message || "");
-        text2("meter-label", t ? .type === "aim" ? "Stop in gold" : t ? .type === "beat" ? "Tap on the beat" : "");
-        const me = s.roster.find(r => r.id === m ? .id);
+        text2("feedback", m ?.note || "");
+        text2("message", m ?.message || "");
+        text2("meter-label", t ?.type === "aim" ? "Stop in gold" : t ?.type === "beat" ? "Tap on the beat" : "");
+        const me = s.roster.find(r => r.id === m ?.id);
         ui("risk").hidden = !!s.houseGame;
         text2("risk", me ? (me.status === "out" ? "Evicted" : me.danger + " danger pts" + (s.teamTask ? " \xB7 Team " + (me.team + 1) : "")) + (s.day >= 2 && s.day <= 4 ? " \xB7 " + s.seats + " seats" : "") : "Spectating");
-        text2("power", m ? .used ? "Power used" : m ? .power.name ? ? "");
+        text2("power", m ?.used ? "Power used" : m ?.power.name ?? "");
         ui("power").hidden = !m || s.duel || s.kind === "end";
-        ui("power").disabled = m ? .used ? ? true;
+        ui("power").disabled = m ?.used ?? true;
         ui("where").hidden = !t;
         ui("meter").hidden = !t || !["aim", "beat"].includes(t.type);
         if (t) {
@@ -6572,8 +6572,8 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         }
         ui("do").hidden = !t || !near || ["wait", "code"].includes(t.type);
         text2("do", "Interact \xB7 " + shortcut("interact"));
-        ui("symbols").hidden = t ? .type !== "code";
-        text2("clue", t ? .clue ? .length ? t.clue.map(n2 => symbols[n2]).join(" \u2192 ") : m ? .hint || "");
+        ui("symbols").hidden = t ?.type !== "code";
+        text2("clue", t ?.clue ?.length ? t.clue.map(n2 => symbols[n2]).join(" \u2192 ") : m ?.hint || "");
         if (!t) near = false;
         panel.dataset.kind = s.kind;
         if (changed && s.kind === "save") {
@@ -6584,10 +6584,10 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
         if (changed && s.kind === "end") {
             if (sheet.open) sheet.close();
             setTimeout(() => {
-                if (state ? .kind === "end" && state.epoch === s.epoch) showBoard()
+                if (state ?.kind === "end" && state.epoch === s.epoch) showBoard()
             }, 1e4)
         }
-        if (changed && s.kind === "ballot" && m ? .status === "active") showBoard();
+        if (changed && s.kind === "ballot" && m ?.status === "active") showBoard();
         if (changed && sheet.open && s.kind !== "ballot" && s.kind !== "end") sheet.close();
         text2("board-heading", s.kind === "end" ? name2(s.champion) + " \xB7 Champion" : "House board");
         text2("board-line", s.kind === "end" ? "\u20B969 crore \xB7 Winner takes all" : s.title + " \xB7 Day " + s.day);
@@ -6599,7 +6599,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
 
     function unlock() {
         try {
-            audio ? ? = new(window.AudioContext ? ? window.webkitAudioContext)({
+            audio ??= new(window.AudioContext ?? window.webkitAudioContext)({
                 latencyHint: "interactive"
             });
             if (audio.state !== "running") audio.resume().catch(() => {})
@@ -6610,7 +6610,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
     window.addEventListener("keydown", unlock, true);
 
     function tone(symbol) {
-        if (audio ? .state !== "running") return;
+        if (audio ?.state !== "running") return;
         const sound = audio.createOscillator(),
             gain = audio.createGain(),
             at = audio.currentTime;
@@ -6628,7 +6628,7 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
     }
 
     function clock() {
-        if (state ? .mode === "circuit") {
+        if (state ?.mode === "circuit") {
             circuit.clock();
             clockFrame = requestAnimationFrame(clock);
             return
@@ -6638,21 +6638,21 @@ function mountSeason(send2, host, resetInput, setCamera, openGameMenu2) {
             const now = Date.now() + offset,
                 seconds = Math.max(0, Math.ceil((state.until - now) / 1e3));
             text2("clock", state.until ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : "Final");
-            const t = state.me ? .task;
+            const t = state.me ?.task;
             if (t && !ui("meter").hidden) ui("needle").style.left = 100 * timingNeedle(now, t.start, t.period) + "%";
-            const replay = state.me ? .replay;
+            const replay = state.me ?.replay;
             if (t && now - lastAudioCheck > 40) {
                 lastAudioCheck = now;
-                const values = replay ? .length ? replay : t.clue ? .map(n2 => symbols[n2]);
-                if (values ? .length && (replay ? .length || t.type === "beat" || t.type === "learn" && state.me.family === "clue")) {
-                    const index = Math.floor((now - t.start) / (replay ? .length ? 800 : t.type === "beat" ? t.period : 470));
+                const values = replay ?.length ? replay : t.clue ?.map(n2 => symbols[n2]);
+                if (values ?.length && (replay ?.length || t.type === "beat" || t.type === "learn" && state.me.family === "clue")) {
+                    const index = Math.floor((now - t.start) / (replay ?.length ? 800 : t.type === "beat" ? t.period : 470));
                     const symbol = values[index % values.length],
                         key = state.serial + "/" + t.stamp + "/" + index;
                     if (key !== lastCue) {
                         tone(symbol);
                         lastCue = key
                     }
-                    if (replay ? .length) text2("clue", symbol)
+                    if (replay ?.length) text2("clue", symbol)
                 }
             }
         }
@@ -6688,7 +6688,7 @@ var pairFlag = 128;
 
 function currentMicFrame(packet, now) {
     if (packet instanceof ArrayBuffer) return packet;
-    if (packet ? .audio instanceof ArrayBuffer && now - packet.at <= .35) return packet.audio
+    if (packet ?.audio instanceof ArrayBuffer && now - packet.at <= .35) return packet.audio
 }
 
 function voiceLevel(samples) {
@@ -6868,7 +6868,7 @@ function createBackupCapture(ctx, receive) {
         outputBuffer.getChannelData(0).fill(0);
         if (!enabled) return;
         const input = inputBuffer.getChannelData(0);
-        const at = Math.min(ctx.currentTime, playbackTime ? ? ctx.currentTime);
+        const at = Math.min(ctx.currentTime, playbackTime ?? ctx.currentTime);
         for (let i = 0; i < input.length; i++) {
             if (full) full[size++] = input[i];
             let left = 16e3;
@@ -6998,15 +6998,15 @@ function createHouseDialogue({
         get("cast-audience").textContent = state().solo ? "Only you hear this live in solo." : playerId ? "AI answers for this player. Nearby players can hear both sides." : "Nearby players can hear you and the reply.";
         consent.showModal()
     }
-    const owner = id => state().players ? .find(p => p.actor === id && p.online !== false);
+    const owner = id => state().players ?.find(p => p.actor === id && p.online !== false);
     const pairedWith = (from, to) => playerId && (localId === from && target === to || localId === to && target === from);
-    const mutedIds = () => Array.from(state().voice ? .muted ? ? []);
-    const onRadio = () => playerId && (owner(target) ? .speaking || owner(localId) ? .speaking);
+    const mutedIds = () => Array.from(state().voice ?.muted ?? []);
+    const onRadio = () => playerId && (owner(target) ?.speaking || owner(localId) ?.speaking);
 
     function characterPrompt(id) {
         if (ready && (!pairs || !enabled) || mutedByDefault() || settings.voiceMode === "off" || !state().active) return;
         const player = owner(id);
-        if (!player ? .houseReady || muted(id)) return;
+        if (!player ?.houseReady || muted(id)) return;
         const direct = replyTo === id && performance.now() < replyUntil;
         return {
             player: player.id,
@@ -7016,14 +7016,14 @@ function createHouseDialogue({
         }
     }
     const send2 = m => {
-        if (ready && socket2 ? .readyState === 1) socket2.send(JSON.stringify(m))
+        if (ready && socket2 ?.readyState === 1) socket2.send(JSON.stringify(m))
     };
 
     function unlock() {
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
         try {
-            context ? ? = new Audio({
+            context ??= new Audio({
                 latencyHint: "interactive"
             });
             if (context.state === "suspended" || context.state === "interrupted") context.resume().catch(() => {})
@@ -7031,7 +7031,7 @@ function createHouseDialogue({
     }
     const onGesture = () => {
         const s = state();
-        if ((s.active || s.players ? .length && !s.solo) && !mutedByDefault()) unlock()
+        if ((s.active || s.players ?.length && !s.solo) && !mutedByDefault()) unlock()
     };
     window.addEventListener("pointerdown", onGesture, {
         passive: true
@@ -7059,16 +7059,16 @@ function createHouseDialogue({
     };
 
     function position(id, p) {
-        const a = positions ? .get(id),
-            self2 = positions ? .get(state().actor);
+        const a = positions ?.get(id),
+            self2 = positions ?.get(state().actor);
         if (!a || !self2) return;
         const relative = a === self2 ? 0 : Math.atan2(a.x - self2.x, a.z - self2.z) - heading;
         p.pan.pan.setTargetAtTime(-Math.sin(relative) * .78, context.currentTime, .055)
     }
-    const muted = id => state().voice ? .muted.has(owner(id) ? .id);
+    const muted = id => state().voice ?.muted.has(owner(id) ?.id);
 
     function syncReaction(p) {
-        while (p ? .cues ? .length && p.cues[0].at <= context.currentTime) {
+        while (p ?.cues ?.length && p.cues[0].at <= context.currentTime) {
             const cue = p.cues.shift();
             p.expression = cue.expression;
             p.start = cue.at
@@ -7076,22 +7076,22 @@ function createHouseDialogue({
     }
 
     function play(packet) {
-        if (!context && !mutedByDefault() && state().active && navigator.userActivation ? .hasBeenActive) unlock();
+        if (!context && !mutedByDefault() && state().active && navigator.userActivation ?.hasBeenActive) unlock();
         if (!context || context.state !== "running" || mutedByDefault() || packet.byteLength <= 3 || document.hidden) return;
         const [index, weight, tag, actor] = new Uint8Array(packet, 0, 4);
         const pair = !!(tag & pairFlag),
             offset = pair ? 4 : 3,
             npc = tag & ~pairFlag;
-        const id = cast[index] ? .id,
-            from = pair && cast[actor] ? .id,
-            to = cast[npc] ? .id;
+        const id = cast[index] ?.id,
+            from = pair && cast[actor] ?.id,
+            to = cast[npc] ?.id;
         if (packet.byteLength <= offset || (packet.byteLength - offset) % 2) return;
         if (pair && (!from || !to || !owner(from) || !owner(to) || muted(from) || muted(to))) return;
         if (!id || muted(id) || !state().active) return;
         const reply = npc === index,
             rate = reply ? 24e3 : 16e3;
         const own = pair ? pairedWith(from, to) : to === target && !playerId;
-        if (pair && own && (pressed || state().voice ? .pressed || onRadio())) return;
+        if (pair && own && (pressed || state().voice ?.pressed || onRadio())) return;
         if (pair && to === state().actor && !own) {
             replyTo = from;
             replyUntil = performance.now() + 12e3
@@ -7137,7 +7137,7 @@ function createHouseDialogue({
         const at = p.next > now + .001 ? p.next : now + .055;
         if (cue && cue.from === from) {
             reactions.delete(id);
-            p.cues ? ? = [];
+            p.cues ??= [];
             p.cues.push({
                 expression: cue.expression,
                 at
@@ -7163,12 +7163,12 @@ function createHouseDialogue({
     }
 
     function mouth(id) {
-        if (id === localId && joined && gate && !playing.get(id) ? .isNPC) return inputLevel;
+        if (id === localId && joined && gate && !playing.get(id) ?.isNPC) return inputLevel;
         const p = playing.get(id);
         if (!p) return 0;
         const now = context.currentTime;
         while (p.levels.length > 1 && p.levels[1][0] <= now) p.levels.shift();
-        return p.levels[0] ? .[0] <= now && p.next > now ? p.levels[0][1] : 0
+        return p.levels[0] ?.[0] <= now && p.next > now ? p.levels[0][1] : 0
     }
 
     function reaction(id) {
@@ -7183,12 +7183,12 @@ function createHouseDialogue({
 
     function gateMic() {
         if (!node2) return;
-        const enabled2 = joined && !pressed && !state().voice ? .pressed && !onRadio() && performance.now() >= pauseUntil;
+        const enabled2 = joined && !pressed && !state().voice ?.pressed && !onRadio() && performance.now() >= pauseUntil;
         if (gate !== enabled2) {
             gate = enabled2;
             micState.hidden = !gate;
             node2.setGate(gate, false);
-            for (const track of mic ? .getTracks() || []) track.enabled = gate;
+            for (const track of mic ?.getTracks() || []) track.enabled = gate;
             if (!gate) {
                 inputLevel = 0;
                 guard.clearInput()
@@ -7235,12 +7235,12 @@ function createHouseDialogue({
         if (!remote2) send2({
             type: "leave"
         });
-        state().solo ? .focusVoice(id, null);
-        node2 ? .close();
+        state().solo ?.focusVoice(id, null);
+        node2 ?.close();
         node2 = null;
-        source ? .disconnect();
+        source ?.disconnect();
         source = null;
-        mic ? .getTracks().forEach(track => track.stop());
+        mic ?.getTracks().forEach(track => track.stop());
         mic = null;
         gate = false;
         stop(id);
@@ -7256,7 +7256,7 @@ function createHouseDialogue({
     function reset() {
         end();
         stopAll();
-        socket2 ? .close();
+        socket2 ?.close();
         socket2 = null;
         ready = pairs = false;
         nextAttempt = 0;
@@ -7290,13 +7290,13 @@ function createHouseDialogue({
     }
 
     function where() {
-        const a = positions ? .get(localId),
-            b = positions ? .get(target);
+        const a = positions ?.get(localId),
+            b = positions ?.get(target);
         if (!a || !b || state().actor !== localId) return;
         if (playerId) {
             const other = owner(target);
-            if (!other ? .houseReady || other.id !== playerId || muted(target)) return
-        } else if (state().players ? .some(p => p.actor === target)) return;
+            if (!other ?.houseReady || other.id !== playerId || muted(target)) return
+        } else if (state().players ?.some(p => p.actor === target)) return;
         return conversationalDistance(a, b, doorState, joined) ? roomAt(a.x, a.z) : null
     }
 
@@ -7386,13 +7386,13 @@ function createHouseDialogue({
             if (m.type === "pairEnd") {
                 if (replyTo === m.target) replyTo = "";
                 reactions.delete(m.target);
-                if (playing.get(m.target) ? .pair) stop(m.target);
+                if (playing.get(m.target) ?.pair) stop(m.target);
                 return
             }
             const involved = m.pair ? pairedWith(m.speaker, m.target) : !playerId && m.target === target;
             if (m.type === "cut") {
                 const old = playing.get(m.target);
-                if (!m.pair || old ? .pair && old.from === m.speaker) stop(m.target);
+                if (!m.pair || old ?.pair && old.from === m.speaker) stop(m.target);
                 reactions.delete(m.target);
                 if (involved) {
                     waiting = 0;
@@ -7453,7 +7453,7 @@ function createHouseDialogue({
                     retryUntil = performance.now() + 1600
                 }
                 gateMic();
-                state().solo ? .focusVoice(target, localId)
+                state().solo ?.focusVoice(target, localId)
             }
             if (m.type === "floor" || m.type === "joined") {
                 if (m.type === "floor") retryUntil = 0;
@@ -7466,14 +7466,14 @@ function createHouseDialogue({
             }
             if (m.type === "answer") {
                 waiting = 0;
-                if (m.speaker === localId) playbackReport.start(context ? .state === "running");
+                if (m.speaker === localId) playbackReport.start(context ?.state === "running");
                 else playbackReport.stop()
             }
         }
     }
 
     function loadProcessor() {
-        if (!context ? .audioWorklet || !window.AudioWorkletNode) return false;
+        if (!context ?.audioWorklet || !window.AudioWorkletNode) return false;
         if (!worklet) worklet = Promise.resolve().then(() => context.audioWorklet.addModule("/house-mic-worklet.js")).then(() => true, () => {
             worklet = null;
             return false
@@ -7522,8 +7522,8 @@ function createHouseDialogue({
         label3.textContent = "Connecting\u2026";
         unlock();
         request2();
-        if (!navigator.mediaDevices ? .getUserMedia || !context) return end("unsupported");
-        if (settings.voiceMode === "toggle" && state().voice ? .pressed) state().voice.release();
+        if (!navigator.mediaDevices ?.getUserMedia || !context) return end("unsupported");
+        if (settings.voiceMode === "toggle" && state().voice ?.pressed) state().voice.release();
         let stream;
         try {
             stream = await openMicrophone({
@@ -7558,7 +7558,7 @@ function createHouseDialogue({
                 socket2.send(b)
             };
             node2 = capture(useWorklet, data => {
-                if (!gate || !joined || session2 !== mine || state().voice ? .pressed || !state().active || document.hidden || document.querySelector("dialog[open]") || socket2 ? .readyState !== 1 || socket2.bufferedAmount > 12e3) return;
+                if (!gate || !joined || session2 !== mine || state().voice ?.pressed || !state().active || document.hidden || document.querySelector("dialog[open]") || socket2 ?.readyState !== 1 || socket2.bufferedAmount > 12e3) return;
                 const now = context.currentTime,
                     frame = currentMicFrame(data, now);
                 if (!frame) return;
@@ -7588,7 +7588,7 @@ function createHouseDialogue({
             return
         }
         if (player) {
-            if (characterPrompt(id) ? .player !== player) return;
+            if (characterPrompt(id) ?.player !== player) return;
             localId = state().actor;
             target = id;
             playerId = player;
@@ -7600,12 +7600,12 @@ function createHouseDialogue({
             ear.hidden = true;
             return prompt()
         }
-        if (!state().solo && state().players ? .some(p => p.actor === id)) return;
+        if (!state().solo && state().players ?.some(p => p.actor === id)) return;
         if (ready && !enabled) {
             notify2(reasons.disabled);
             return scripted(id)
         }
-        if (!state().active || mutedByDefault() || settings.voiceMode === "off" || !navigator.mediaDevices ? .getUserMedia) return scripted(id);
+        if (!state().active || mutedByDefault() || settings.voiceMode === "off" || !navigator.mediaDevices ?.getUserMedia) return scripted(id);
         localId = state().actor;
         target = id;
         session2++;
@@ -7613,7 +7613,7 @@ function createHouseDialogue({
             end();
             return scripted(id)
         }
-        state().solo ? .focusVoice(id, localId);
+        state().solo ?.focusVoice(id, localId);
         title.textContent = name3(id);
         badge2.textContent = badge2.dataset.role = "AI";
         get("cast-key").textContent = shortcut("interact");
@@ -7652,7 +7652,7 @@ function createHouseDialogue({
 
     function showNearby() {
         let audible;
-        if (!target && context ? .state === "running") {
+        if (!target && context ?.state === "running") {
             for (const [id2, p2] of playing) {
                 if (!p2.pair || p2.next <= context.currentTime) continue;
                 const score = p2.weight + Number(p2.to === state().actor) * 256;
@@ -7669,7 +7669,7 @@ function createHouseDialogue({
             id,
             p
         } = audible;
-        const speakerName = p.isNPC ? name3(id) : owner(id) ? .name || name3(id);
+        const speakerName = p.isNPC ? name3(id) : owner(id) ?.name || name3(id);
         const role = p.isNPC ? "AI" : "Mic";
         if (ear.dataset.role !== role) ear.dataset.role = role;
         if (ear.firstElementChild.textContent !== role) ear.firstElementChild.textContent = role;
@@ -7718,14 +7718,14 @@ function createHouseDialogue({
         gateMic();
         const responder = playerId && speaker === target ? localId : target;
         const playback = playing.get(responder);
-        const answering = !!playback ? .isNPC,
+        const answering = !!playback ?.isNPC,
             other = speaker && speaker !== localId && noticeTime > now;
         const person = owner(speaker);
         const pending = retries ? "Reconnecting\u2026" : "Connecting\u2026";
-        const paused = playerId && owner(target) ? .speaking ? "Waiting for house mic" : "House mic \xB7 AI paused";
-        const text2 = !joined ? pending : !gate ? paused : answering ? "Speaking" : other ? (person ? .name || name3(speaker)) + " speaking" : now < noticeTime && speaker === localId ? "You\u2019re speaking" : waiting > now ? "Thinking\u2026" : context ? .state !== "running" ? "Tap to resume audio" : now < retryUntil ? retryHint : checkMicAt && now >= checkMicAt ? "No voice yet \xB7 Check mic" : "Listening";
+        const paused = playerId && owner(target) ?.speaking ? "Waiting for house mic" : "House mic \xB7 AI paused";
+        const text2 = !joined ? pending : !gate ? paused : answering ? "Speaking" : other ? (person ?.name || name3(speaker)) + " speaking" : now < noticeTime && speaker === localId ? "You\u2019re speaking" : waiting > now ? "Thinking\u2026" : context ?.state !== "running" ? "Tap to resume audio" : now < retryUntil ? retryHint : checkMicAt && now >= checkMicAt ? "No voice yet \xB7 Check mic" : "Listening";
         if (playerId) {
-            const actor = answering ? name3(responder) : other ? person ? .name || name3(speaker) : name3(target);
+            const actor = answering ? name3(responder) : other ? person ?.name || name3(speaker) : name3(target);
             const kind = answering ? "AI" : other ? "Mic" : "AI chat";
             if (title.textContent !== actor) title.textContent = actor;
             if (badge2.textContent !== kind || badge2.dataset.role !== kind) badge2.textContent = badge2.dataset.role = kind
@@ -7761,11 +7761,11 @@ function installMenuNavigation() {
     document.addEventListener("keydown", event => {
         if (event.code.startsWith("Numpad")) return;
         if (!arrows[event.key] && !["Home", "End"].includes(event.key)) return;
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest ? .("input,textarea,select,[contenteditable=true]")) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest ?.("input,textarea,select,[contenteditable=true]")) return;
         const dialog = document.querySelector("dialog[open]");
-        const target = event.target.closest ? .("[data-menu-nav]");
-        if (!target && event.target.closest ? .("button,a[href],label,summary")) return;
-        const scope = target ? ? (dialog ? .querySelector("[data-menu-nav]") || !dialog && !document.body.classList.contains("in-game") && document.querySelector("#entry:not([hidden]) [data-menu-nav],#lobby:not([hidden]) [data-menu-nav]"));
+        const target = event.target.closest ?.("[data-menu-nav]");
+        if (!target && event.target.closest ?.("button,a[href],label,summary")) return;
+        const scope = target ?? (dialog ?.querySelector("[data-menu-nav]") || !dialog && !document.body.classList.contains("in-game") && document.querySelector("#entry:not([hidden]) [data-menu-nav],#lobby:not([hidden]) [data-menu-nav]"));
         if (!scope || dialog && !dialog.contains(scope)) return;
         const choices = [...scope.querySelectorAll(selector)].filter(el => !el.closest("[hidden]") && el.getClientRects().length);
         if (!choices.length) return;
@@ -7796,7 +7796,7 @@ function installMenuNavigation() {
         }
         event.preventDefault();
         event.stopPropagation();
-        next ? .focus()
+        next ?.focus()
     }, true)
 }
 installMenuNavigation();
@@ -7805,7 +7805,7 @@ mountGameplayDisplay();
 var $2 = id => document.getElementById(id);
 var people = new Map(cast.map(c => [c.id, c]));
 var $dialog = $2("dialog");
-var cname = id => people.get(id) ? .name || "Housemate";
+var cname = id => people.get(id) ?.name || "Housemate";
 var params = new URLSearchParams(location.search);
 var adminFormat = location.pathname === "/admin/tournament" || params.get("mode") === "tournament" ? "circuit" : location.pathname === "/admin/match" || params.get("mode") === "match" ? "match" : null;
 var sessionKey = adminFormat || params.get("via") === "admin" ? "bb20-admin-session-v1" : "bb20-session-v1";
@@ -7838,7 +7838,7 @@ var friends = createFriends({
     roomCode: () => sharedRoamRoom() ? room.code : null,
     onLogin() {
         if (!session && !matchmaking.active && !freeRoam) {
-            presence.take() ? .close();
+            presence.take() ?.close();
             presence.show("menu")
         }
     },
@@ -7846,7 +7846,7 @@ var friends = createFriends({
         if (session || !friends.me) return;
         close2();
         enterFromPlayGesture();
-        voice || = makeVoice();
+        voice ||= makeVoice();
         void voice.unlock().catch(() => {});
         connect({
             t: "hello",
@@ -7858,10 +7858,10 @@ var friends = createFriends({
     },
     join(code) {
         if (session || !friends.me) return;
-        presence.take() ? .close();
+        presence.take() ?.close();
         close2();
         enterFromPlayGesture();
-        voice || = makeVoice();
+        voice ||= makeVoice();
         void voice.unlock().catch(() => {});
         connect({
             t: "hello",
@@ -7877,13 +7877,13 @@ var matchmaking = quickMenu({
     account: () => friends.me,
     start(packet) {
         enterFromPlayGesture();
-        voice || = makeVoice();
+        voice ||= makeVoice();
         voice.unlock().catch(() => {});
         connect(packet)
     },
     cancel() {
         arrivalSequence++;
-        if (socket ? .readyState === WebSocket.OPEN) send({
+        if (socket ?.readyState === WebSocket.OPEN) send({
             t: "cancelSearch"
         });
         else cancelSearch()
@@ -7894,12 +7894,12 @@ function cancelSearch() {
     if (session) return;
     const old = socket;
     socket = null;
-    old ? .close();
+    old ?.close();
     matchmaking.finish();
     presence.show("menu")
 }
 $2("quick-play").onclick = matchmaking.open;
-var seasonUI = mountSeason(send, () => !!room ? .players.find(p => p.id === self) ? .host, () => game ? .resetInput(), id => game ? .setActor(id), openGameMenu);
+var seasonUI = mountSeason(send, () => !!room ?.players.find(p => p.id === self) ?.host, () => game ?.resetInput(), id => game ?.setActor(id), openGameMenu);
 var rendererGeneration = 0;
 var houseParked = false;
 var returnAudio;
@@ -7916,7 +7916,7 @@ function parkHouse() {
 
 function restoreParkedHouse(sound) {
     if (!houseParked || closing || !room) {
-        sound ? .close().catch(() => {});
+        sound ?.close().catch(() => {});
         return
     }
     houseParked = false;
@@ -7926,11 +7926,11 @@ function restoreParkedHouse(sound) {
 
 function arenaSocket() {
     if (solo) return presence.soloSocket;
-    return !closing && !reconnecting && !firstRoster && room ? .phase === "live" && room.format === "house" ? socket : null
+    return !closing && !reconnecting && !firstRoster && room ?.phase === "live" && room.format === "house" ? socket : null
 }
 
 function arenaSeat(actor) {
-    return !solo && !adminFormat && session ? .code && self && actor ? {
+    return !solo && !adminFormat && session ?.code && self && actor ? {
         code: session.code,
         id: self,
         actor
@@ -7955,10 +7955,10 @@ var entering;
 function retireRenderer() {
     houseParked = false;
     leaveDeathmatch();
-    returnAudio ? .close().catch(() => {});
+    returnAudio ?.close().catch(() => {});
     returnAudio = null;
     rendererGeneration++;
-    entering ? .abort();
+    entering ?.abort();
     entering = null
 }
 var freeRoam = params.get("mode") === "roam";
@@ -7983,9 +7983,9 @@ var liveChat = createHouseDialogue({
     state: () => ({
         solo,
         voice,
-        actor: room ? .players.find(p => p.id === self) ? .actor,
-        players: room ? .players,
-        active: !!game && !practice2 && !quick && !adminFormat && !seasonUI.state && !reconnecting && !$2("playarea").hidden && room ? .phase === "live" && (!!solo || room.format === "house" && ackedHouseReady)
+        actor: room ?.players.find(p => p.id === self) ?.actor,
+        players: room ?.players,
+        active: !!game && !practice2 && !quick && !adminFormat && !seasonUI.state && !reconnecting && !$2("playarea").hidden && room ?.phase === "live" && (!!solo || room.format === "house" && ackedHouseReady)
     }),
     requestTicket: () => solo ? presence.dialogue() : send({
         t: "dialogueTicket"
@@ -7993,7 +7993,7 @@ var liveChat = createHouseDialogue({
     notify,
     scripted: openReplies,
     name: dialogueName,
-    unlockCursor: () => game ? .releaseReplyCursor()
+    unlockCursor: () => game ?.releaseReplyCursor()
 });
 var phaseNames = {
     gather: "Gather in the house",
@@ -8015,7 +8015,7 @@ var actionNow = null;
 try {
     if (!practiceMode) session = JSON.parse(tabStore.getItem(sessionKey))
 } catch {}
-if (params.get("house") && session ? .code !== params.get("house")) session = null;
+if (params.get("house") && session ?.code !== params.get("house")) session = null;
 var checkArenaEntry = !!session && !freeRoam && !adminFormat && !practiceMode;
 if (!checkArenaEntry) forgetEntry();
 
@@ -8076,8 +8076,8 @@ function modal(html) {
     window.dispatchEvent(new Event("game-menu-open"));
     delete $dialog.dataset.screen;
     backToGameMenu = false;
-    game ? .resetInput();
-    voice ? .release();
+    game ?.resetInput();
+    voice ?.release();
     $2("dialog-inner").innerHTML = html;
     const title = $2("dialog-inner").querySelector("h2");
     if (title) {
@@ -8086,7 +8086,7 @@ function modal(html) {
     } else $dialog.removeAttribute("aria-labelledby");
     if (!$dialog.open) $dialog.showModal();
     const first = $2("dialog-inner").querySelector("input:not([type=hidden]),button:not(:disabled):not([hidden]),a[href],select");
-    first ? .focus({
+    first ?.focus({
         preventScroll: true
     })
 }
@@ -8120,13 +8120,13 @@ $dialog.addEventListener("click", e => {
 
 function controls(session2) {
     showSettings(modal, () => {
-        game ? .applySettings();
+        game ?.applySettings();
         updateHudKeys();
         if (!settings.dialogue) {
             clearTimeout(hideCaption);
             $2("house-caption").hidden = true;
             closeReplies();
-            if (actionNow ? .kind === "talk") {
+            if (actionNow ?.kind === "talk") {
                 actionNow = null;
                 $2("interact").hidden = true
             }
@@ -8141,9 +8141,9 @@ function resumeGame() {
     viewport.focus({
         preventScroll: true
     });
-    if (!matchMedia("(pointer:fine)").matches || !game || seasonUI.state ? .show || document.body.classList.contains("circuit-play")) return;
+    if (!matchMedia("(pointer:fine)").matches || !game || seasonUI.state ?.show || document.body.classList.contains("circuit-play")) return;
     try {
-        viewport.requestPointerLock ? .() ? .catch ? .(() => {})
+        viewport.requestPointerLock ?.() ?.catch ?.(() => {})
     } catch {}
 }
 
@@ -8155,7 +8155,7 @@ function confirmLeave() {
 }
 
 function sharedRoamRoom() {
-    return !freeRoam && !practiceMode && room ? .format === "house" && !room.adminOnly
+    return !freeRoam && !practiceMode && room ?.format === "house" && !room.adminOnly
 }
 
 function updateRoomShare() {
@@ -8179,7 +8179,7 @@ function mountRoomShare() {
     code.value = room.code;
     updateRoomShare();
     panel.onclick = async e => {
-        const kind = e.target.closest("[data-copy]") ? .dataset.copy;
+        const kind = e.target.closest("[data-copy]") ?.dataset.copy;
         if (!kind) return;
         const field = kind === "code" ? code : link,
             feedback = panel.querySelector(".room-share-feedback");
@@ -8202,8 +8202,8 @@ function updateRoomRoster() {
     const me = room.players.find(p => p.id === self);
     const panel = $dialog.querySelector(".room-menu-head");
     panel.querySelector("h2").textContent = room.roomName || "Room menu";
-    panel.querySelector(".room-rename").hidden = !me ? .host || !!quick;
-    const focused = document.activeElement ? .dataset;
+    panel.querySelector(".room-rename").hidden = !me ?.host || !!quick;
+    const focused = document.activeElement ?.dataset;
     const players = roster.querySelector(".room-players"),
         ais = roster.querySelector(".room-ai");
     roster.querySelector(".player-count").textContent = room.players.length;
@@ -8249,7 +8249,7 @@ function updateRoomRoster() {
         } else row.textContent = cname(id);
         return row
     }));
-    if (focused ? .player || focused ? .pick) {
+    if (focused ?.player || focused ?.pick) {
         const replacement = [...roster.querySelectorAll("button")].find(b => focused.player ? b.dataset.player === focused.player : b.dataset.pick === focused.pick);
         (replacement || roster).focus({
             preventScroll: true
@@ -8265,7 +8265,7 @@ function boardSummary(board) {
 }
 
 function updateBuzzerBoard() {
-    const board = room ? .leaderboard,
+    const board = room ?.leaderboard,
         table = $dialog.querySelector("[data-buzzer-board]");
     if (!table || !board) return;
     table.caption.textContent = boardSummary(board);
@@ -8295,7 +8295,7 @@ function openGameMenu(tab) {
     const round = seasonUI.roundMenu();
     if (round && document.pointerLockElement) document.exitPointerLock();
     const buttons = [];
-    if (shared && latestFrame ? .gardenCall ? .phase === "race" && !seasonUI.state) {
+    if (shared && latestFrame ?.gardenCall ?.phase === "race" && !seasonUI.state) {
         const id = latestFrame.gardenCall.id;
         buttons.push([latestFrame.gardenCall.race === "hot-seat" ? "Spectate The Hot Seat" : latestFrame.gardenCall.race === "royale" ? "Spectate Bakchod Royale" : latestFrame.gardenCall.race === "nazar" ? "Spectate Nazar" : "Spectate race", () => {
             close2();
@@ -8311,14 +8311,14 @@ function openGameMenu(tab) {
     }]);
     if (shared && friends.me) buttons.push(["Friends" + (friends.notices() ? "  \xB7  " + friends.notices() : ""), () => friends.open(friends.notices() ? "inbox" : "friends"), "friends-menu"]);
     if (!shared && !freeRoam && !practiceMode) buttons.push(["Housemates", playerSettings]);
-    if (!seasonUI.state && game ? .chooseFace) buttons.push(["Expression", () => game.chooseFace()]);
-    const destination = practiceMode ? document.querySelector("#practice-bar a") ? .href : freeRoam ? $2("exit-roam").href : null;
+    if (!seasonUI.state && game ?.chooseFace) buttons.push(["Expression", () => game.chooseFace()]);
+    const destination = practiceMode ? document.querySelector("#practice-bar a") ?.href : freeRoam ? $2("exit-roam").href : null;
     if (destination) buttons.push([practiceMode ? "Leave minigame" : "Return to title", () => location.assign(destination)]);
     else if (!practiceMode) buttons.push(["Leave house", confirmLeave]);
     controls({
         round,
         initial: round ? "match" : tab === "audio" ? "audio" : shared ? "house" : "camera",
-        leaderboard: shared && room ? .leaderboard ? mountBuzzerBoard : null,
+        leaderboard: shared && room ?.leaderboard ? mountBuzzerBoard : null,
         backLabel: choosing ? "Back" : "Resume",
         mount(body) {
             body.innerHTML = shared ? $2("room-menu-template").innerHTML : '<div class="menu-list" data-menu-nav></div>';
@@ -8339,7 +8339,7 @@ function openGameMenu(tab) {
                 };
                 list.append(button)
             }
-            if (room ? .match && room.match.phase !== "end") {
+            if (room ?.match && room.match.phase !== "end") {
                 const note = document.createElement("p");
                 note.className = "session-note";
                 note.textContent = "The match clock is running.";
@@ -8352,15 +8352,15 @@ function openGameMenu(tab) {
 $2("game-menu").onclick = openGameMenu;
 $2("lobby-room-menu").onclick = openGameMenu;
 window.addEventListener("keydown", e => {
-    if (e.key !== "Escape" && !matchesKey("menu", e.code) || reservedChord(e) || e.repeat || document.querySelector("dialog[open]") || e.target.closest ? .("input,textarea,select,[contenteditable=true]")) return;
+    if (e.key !== "Escape" && !matchesKey("menu", e.code) || reservedChord(e) || e.repeat || document.querySelector("dialog[open]") || e.target.closest ?.("input,textarea,select,[contenteditable=true]")) return;
     if ($2("playarea").hidden && ($2("lobby").hidden || !sharedRoamRoom())) return;
-    if (seasonUI.state ? .mode === "circuit" && seasonUI.state.kind === "round") {
+    if (seasonUI.state ?.mode === "circuit" && seasonUI.state.kind === "round") {
         document.dispatchEvent(new Event("race-menu-toggle"));
         e.preventDefault();
         e.stopImmediatePropagation();
         return
     }
-    if (game ? .closeBackpack ? .() || game ? .closeGreetings ? .()) {
+    if (game ?.closeBackpack ?.() || game ?.closeGreetings ?.()) {
         e.preventDefault();
         e.stopImmediatePropagation();
         return
@@ -8397,7 +8397,7 @@ function roomScreen(mode, title, content, fromBrowser = false) {
 
 function entryForm(create, code = "", listedRoom = null, fromBrowser = false) {
     const title = create ? adminFormat === "circuit" ? "Create tournament" : adminFormat ? "Create house match" : "Create a room" : listedRoom ? "Join " + esc(listedRoom.name) : "Join with a code";
-    const nickname = friends.me ? .name ? ? $2("nickname") ? .value ? ? deviceStore.getItem("bb20-name") ? ? "";
+    const nickname = friends.me ?.name ?? $2("nickname") ?.value ?? deviceStore.getItem("bb20-name") ?? "";
     const codeField = !create && !listedRoom ? '<div class="room-field"><label for="codeinput">Room code</label><input id="codeinput" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" aria-describedby="code-help" required><small id="code-help">Paste a 12-character code or house invite link.</small></div>' : "";
     roomScreen(create ? "create" : "join", title, '<form id="entryform">' + codeField + '<div class="room-field"><label for="nickname">Player name</label><input id="nickname" name="nickname" autocomplete="nickname" placeholder="Housemate" maxlength="28" required></div>' + (create && !adminFormat ? '<fieldset class="room-field"><legend>Visibility</legend><div class="room-access"><label><input name="access" type="radio" value="public" checked><span>Public</span></label><label><input name="access" type="radio" value="private"><span>Private</span></label></div><small id="access-hint">Listed in the public room browser.</small></fieldset><div class="room-field"><label for="room-name">Room name <small>Optional</small></label><input id="room-name" maxlength="28" placeholder="Your house"></div>' : "") + '<p class="room-error" id="entry-error" role="alert" hidden></p><button class="room-primary" type="submit">' + (create ? "Create room" : "Join room") + '<span aria-hidden="true">\u2192</span></button></form>', fromBrowser || !!listedRoom);
     $2("nickname").value = nickname;
@@ -8413,7 +8413,7 @@ function entryForm(create, code = "", listedRoom = null, fromBrowser = false) {
         input.value = code;
         input.oninput = () => input.setCustomValidity("");
         input.addEventListener("paste", event => {
-            const parsed = readRoomCode(event.clipboardData ? .getData("text") ? ? "");
+            const parsed = readRoomCode(event.clipboardData ?.getData("text") ?? "");
             if (parsed) {
                 event.preventDefault();
                 input.value = parsed;
@@ -8430,9 +8430,9 @@ function entryForm(create, code = "", listedRoom = null, fromBrowser = false) {
             name: name3,
             create,
             format: adminFormat || "house",
-            visibility: e.currentTarget.elements.namedItem("access") ? .value || "private",
-            roomName: $2("room-name") ? .value.trim(),
-            code: create ? void 0 : listedRoom ? .code || readRoomCode($2("codeinput").value)
+            visibility: e.currentTarget.elements.namedItem("access") ?.value || "private",
+            roomName: $2("room-name") ?.value.trim(),
+            code: create ? void 0 : listedRoom ?.code || readRoomCode($2("codeinput").value)
         };
         const form = e.currentTarget;
         if (!create && !data.code) {
@@ -8470,10 +8470,10 @@ function entryForm(create, code = "", listedRoom = null, fromBrowser = false) {
             }
         }
         if (!$dialog.open || !form.isConnected) return;
-        if (!create && !listedRoom) presence.take() ? .close();
+        if (!create && !listedRoom) presence.take() ?.close();
         close2();
         enterFromPlayGesture();
-        voice || = makeVoice();
+        voice ||= makeVoice();
         voice.unlock().catch(() => {});
         connect(data)
     }
@@ -8485,7 +8485,7 @@ function readRoomCode(text2) {
         try {
             const url = new URL(value);
             if (url.origin !== location.origin) return null;
-            value = url.searchParams.get("house") ? ? url.searchParams.get("invite") ? .split(".")[0] ? ? ""
+            value = url.searchParams.get("house") ?? url.searchParams.get("invite") ?.split(".")[0] ?? ""
         } catch {
             return null
         }
@@ -8567,13 +8567,13 @@ function send(m) {
     if (practice2) return practice2.send(m);
     if (m.t === "act" && houseActions.includes(m.action)) countSignal("act." + m.action);
     if (solo) return solo.dispatch(m);
-    if (socket ? .readyState !== WebSocket.OPEN) return;
-    if (socket.bufferedAmount > 64e3 && (m.t === "audio" || m.t === "move" && m.axis ? .some(Boolean))) return;
+    if (socket ?.readyState !== WebSocket.OPEN) return;
+    if (socket.bufferedAmount > 64e3 && (m.t === "audio" || m.t === "move" && m.axis ?.some(Boolean))) return;
     socket.send(JSON.stringify(m))
 }
 
 function resumeConnection() {
-    if (!session || closing || !reconnecting || socket ? .readyState === WebSocket.CONNECTING || socket ? .readyState === WebSocket.OPEN) return;
+    if (!session || closing || !reconnecting || socket ?.readyState === WebSocket.CONNECTING || socket ?.readyState === WebSocket.OPEN) return;
     connect({
         t: "hello",
         resume: session.token,
@@ -8647,7 +8647,7 @@ function openHouseSocket(first, inviteFriend) {
     }
     let ws;
     try {
-        ws = presence.take() ? ? new WebSocket(houseEndpoint)
+        ws = presence.take() ?? new WebSocket(houseEndpoint)
     } catch {
         socket = null;
         if (!session) {
@@ -8703,7 +8703,7 @@ function openHouseSocket(first, inviteFriend) {
             close2();
             loader.finish();
             if (document.pointerLockElement) document.exitPointerLock();
-            game ? .resetInput();
+            game ?.resetInput();
             clearSeriesArena();
             seriesUI.award(m);
             return
@@ -8750,7 +8750,7 @@ function openHouseSocket(first, inviteFriend) {
                     }
                     $2("entry-error").textContent = m.message;
                     $2("entry-error").hidden = false;
-                    $2(m.field) ? .focus()
+                    $2(m.field) ?.focus()
                 }
                 if (m.expired) {
                     reconnecting = false;
@@ -8763,7 +8763,7 @@ function openHouseSocket(first, inviteFriend) {
         }
         if (m.t === "welcome") {
             joined = true;
-            if (matchmaking.active) matchmaking.finish(m.quick ? .actor);
+            if (matchmaking.active) matchmaking.finish(m.quick ?.actor);
             if (m.quick) {
                 quick = { ...quick,
                     ...m.quick
@@ -8775,7 +8775,7 @@ function openHouseSocket(first, inviteFriend) {
                 return
             }
             firstRoster = true;
-            dayVote = m.vote ? ? null;
+            dayVote = m.vote ?? null;
             ackedHouseReady = false;
             selectedHousemate = null;
             welcomedAt = performance.now();
@@ -8787,8 +8787,8 @@ function openHouseSocket(first, inviteFriend) {
             session = {
                 code: m.code,
                 token: m.token,
-                name: friends.me ? .name ? ? deviceStore.getItem("bb20-name"),
-                waiting: first.resume ? session ? .waiting : void 0
+                name: friends.me ?.name ?? deviceStore.getItem("bb20-name"),
+                waiting: first.resume ? session ?.waiting : void 0
             };
             tabStore.setItem(sessionKey, JSON.stringify(session));
             picks = m.picks;
@@ -8798,7 +8798,7 @@ function openHouseSocket(first, inviteFriend) {
                 void friends.invite(inviteFriend, m.code);
                 inviteFriend = null
             }
-            voice || = makeVoice();
+            voice ||= makeVoice();
             voice.configure(self, m.ice);
             if (first.create && location.protocol === "https:") fetch("/?invite=" + encodeURIComponent(new URL(m.invite).searchParams.get("invite")), {
                 redirect: "manual"
@@ -8823,7 +8823,7 @@ function openHouseSocket(first, inviteFriend) {
             return
         }
         if (m.t === "season") {
-            if (m.houseGame) m.houseDay = room ? .match ? .day;
+            if (m.houseGame) m.houseDay = room ?.match ?.day;
             closeReplies();
             const first2 = !seasonUI.state;
             seasonUI.update(m);
@@ -8831,46 +8831,46 @@ function openHouseSocket(first, inviteFriend) {
         }
         if (m.t === "lobby") {
             const previous = room;
-            if (m.format === "house" && m.activity ? .key !== previous ? .activity ? .key) {
+            if (m.format === "house" && m.activity ?.key !== previous ?.activity ?.key) {
                 close2();
-                game ? .resetInput();
+                game ?.resetInput();
                 if (!m.activity) {
                     seasonUI.clear();
                     latestFrame = null
                 }
             }
-            const stageChanged = m.match ? .phase !== previous ? .match ? .phase || m.match ? .day !== previous ? .match ? .day;
+            const stageChanged = m.match ?.phase !== previous ?.match ?.phase || m.match ?.day !== previous ?.match ?.day;
             if (stageChanged) {
                 close2();
-                if (previous && m.match ? .day !== previous.match ? .day) dayVote = null
+                if (previous && m.match ?.day !== previous.match ?.day) dayVote = null
             }
             if (m.format === "house") showHouseResults(m.activity);
-            if (m.match ? .phase === "reveal" && stageChanged) notify(m.match.outcome ? .evicted ? cname(m.match.outcome.evicted) + " was voted out." : "No eviction today.");
+            if (m.match ?.phase === "reveal" && stageChanged) notify(m.match.outcome ?.evicted ? cname(m.match.outcome.evicted) + " was voted out." : "No eviction today.");
             if (m.phase === "lobby" && seasonUI.state) {
                 closeReplies();
                 retireRenderer();
                 loader.finish();
-                game ? .dispose();
+                game ?.dispose();
                 game = null;
                 gameLoad = null;
                 latestFrame = null;
                 seasonUI.clear()
             }
             room = m;
-            if (previous ? .leaderboard && !previous.leaderboard.final && m.leaderboard ? .final) notify(boardSummary(m.leaderboard));
+            if (previous ?.leaderboard && !previous.leaderboard.final && m.leaderboard ?.final) notify(boardSummary(m.leaderboard));
             updateBuzzerBoard();
             const mine = room.players.find(p => p.id === self);
             if (mine) {
-                if (firstRoster && session.waiting === void 0) session.waiting = mine.waiting ? ? room.phase === "draft";
-                mine.waiting ? ? = session.waiting;
+                if (firstRoster && session.waiting === void 0) session.waiting = mine.waiting ?? room.phase === "draft";
+                mine.waiting ??= session.waiting;
                 if (firstRoster) tabStore.setItem(sessionKey, JSON.stringify(session))
             }
             const checkEntry = firstRoster && checkArenaEntry;
             firstRoster = false;
             if (checkEntry) {
                 checkArenaEntry = false;
-                const valid = first.resume && !gameLoad && !game && !quick && !room.match && !seasonUI.state && arenaSocket() ? .readyState === 1;
-                const recovery = recoverEntry(valid ? arenaSeat(mine ? .actor) : null);
+                const valid = first.resume && !gameLoad && !game && !quick && !room.match && !seasonUI.state && arenaSocket() ?.readyState === 1;
+                const recovery = recoverEntry(valid ? arenaSeat(mine ?.actor) : null);
                 if (recovery) {
                     houseParked = true;
                     ackedHouseReady = true;
@@ -8884,29 +8884,29 @@ function openHouseSocket(first, inviteFriend) {
             clockSkew = m.now - Date.now();
             redraw();
             updateRoomRoster();
-            if (stageChanged && (m.match ? .phase === "end" || m.match ? .phase === "voting" && m.match.roster.some(p => p.id === mine ? .actor && p.status === "active"))) void openHouseBoard();
-            if (!mine ? .host && !stageChanged && m.match ? .phase === "gather" && m.match.game !== previous ? .match ? .game && $dialog.open && $dialog.querySelector(".game-picker")) void openHouseBoard();
+            if (stageChanged && (m.match ?.phase === "end" || m.match ?.phase === "voting" && m.match.roster.some(p => p.id === mine ?.actor && p.status === "active"))) void openHouseBoard();
+            if (!mine ?.host && !stageChanged && m.match ?.phase === "gather" && m.match.game !== previous ?.match ?.game && $dialog.open && $dialog.querySelector(".game-picker")) void openHouseBoard();
             updatePickerReadiness()
         }
         if (m.t === "frame") {
-            if (seasonUI.state ? .gardenRace && m.gardenCall ? .phase !== "race" || hotSeatScreen.active && (m.gardenCall ? .phase !== "race" || hotSeatScreen.epoch !== m.gardenCall.id)) updateGardenRace(null);
+            if (seasonUI.state ?.gardenRace && m.gardenCall ?.phase !== "race" || hotSeatScreen.active && (m.gardenCall ?.phase !== "race" || hotSeatScreen.epoch !== m.gardenCall.id)) updateGardenRace(null);
             if (closing) return;
             latestFrame = m;
-            game ? .newFrame(m)
+            game ?.newFrame(m)
         }
         if (m.t === "ranked") {
             picks = m.picks;
             drawPicks()
         }
         if (m.t === "line" && !quick) heard(m.actor, m.line, m.seq, m.audience, m.nextTake);
-        if (m.t === "signal") voice ? .signal(m.from, m.data);
-        if (m.t === "audio") voice ? .pcm(m.from, m.pcm);
+        if (m.t === "signal") voice ?.signal(m.from, m.data);
+        if (m.t === "audio") voice ?.pcm(m.from, m.pcm);
         if (m.t === "speaking" && room) {
             const p = room.players.find(p2 => p2.id === m.id);
             if (p) p.speaking = m.on;
             whoSpeaks()
         }
-        if (m.t === "peerLeft") voice ? .drop(m.id);
+        if (m.t === "peerLeft") voice ?.drop(m.id);
         if (m.t === "invite") {
             inviteUrl = m.invite;
             remote = m.remote;
@@ -8942,9 +8942,9 @@ function openHouseSocket(first, inviteFriend) {
         }
         if (!reconnecting) notify(navigator.onLine ? "Reconnecting to your house\u2026" : "Offline. Your house will reconnect when you\u2019re back online.");
         reconnecting = true;
-        game ? .resetInput();
-        voice ? .release();
-        for (const id of voice ? .peers.keys() || []) voice.drop(id);
+        game ?.resetInput();
+        voice ?.release();
+        for (const id of voice ?.peers.keys() || []) voice.drop(id);
         if (joined && performance.now() - welcomedAt >= 15e3) delay = 500;
         if (navigator.onLine) {
             reconnectTimer = setTimeout(resumeConnection, delay * (.75 + Math.random() * .5));
@@ -8954,7 +8954,7 @@ function openHouseSocket(first, inviteFriend) {
 }
 
 function signalMatchEntry() {
-    if (!quick || !arenaReady || !seasonUI.state ? .quick) return;
+    if (!quick || !arenaReady || !seasonUI.state ?.quick) return;
     send({
         t: "matchReady",
         epoch: seasonUI.state.epoch
@@ -8977,21 +8977,21 @@ function enterPublicHouse({
     retireRenderer();
     close2();
     closeReplies();
-    voice ? .release();
-    for (const id of voice ? .peers.keys() ? ? []) voice.drop(id);
+    voice ?.release();
+    for (const id of voice ?.peers.keys() ?? []) voice.drop(id);
     if (document.pointerLockElement) document.exitPointerLock();
     networkGreeting = null;
     seasonUI.clear();
     latestFrame = null;
     room = null;
     const pending = game ? null : gameLoad;
-    game ? .dispose();
+    game ?.dispose();
     game = null;
     gameLoad = pending;
     if (pending) pending.finally(() => {
         if (gameLoad !== pending) return;
         gameLoad = null;
-        if (room ? .code === code) redraw()
+        if (room ?.code === code) redraw()
     });
     const changed = actor !== previous;
     arrivalNotice = changed ? cname(previous) + " was taken. You\u2019re playing as " + cname(actor) + "." : "";
@@ -9014,14 +9014,14 @@ function finishQuick(reason) {
     try {
         tabStore.removeItem(sessionKey);
         if (reason !== "left") tabStore.setItem("bb20-quick-timeout", reason);
-        ws ? .close();
-        voice ? .close();
+        ws ?.close();
+        voice ?.close();
         if (document.pointerLockElement) document.exitPointerLock();
         close2();
         loader.finish();
         seasonUI.clear();
         latestFrame = null;
-        game ? .dispose();
+        game ?.dispose();
         game = null;
         $2("playarea").hidden = true;
         document.body.className = "";
@@ -9033,10 +9033,10 @@ function finishQuick(reason) {
 var hotSeatScreen = gardenHotSeat(send, () => {
     close2();
     closeReplies();
-    game ? .pauseForHotSeat ? .()
+    game ?.pauseForHotSeat ?.()
 }, () => {
-    game ? .resumeHouse ? .();
-    game ? .resumeFromHotSeat ? .()
+    game ?.resumeHouse ?.();
+    game ?.resumeFromHotSeat ?.()
 });
 
 function clearSeriesArena() {
@@ -9064,22 +9064,22 @@ function leaveDraw() {
 }
 
 function updateGardenRace(race) {
-    seriesUI.draw(loader.failed ? null : race ? .quick, quick ? leaveDraw : null);
+    seriesUI.draw(loader.failed ? null : race ?.quick, quick ? leaveDraw : null);
     if (race) liveChat.reset();
-    if (!quick && race ? .ceremony) {
+    if (!quick && race ?.ceremony) {
         if (gardenAward !== race.epoch) {
             gardenAward = race.epoch;
             close2();
-            game ? .resetInput();
+            game ?.resetInput();
             seriesUI.award({ ...race.ceremony,
                 garden: true
             })
         }
         return
     }
-    if (!quick && race ? .quick ? .garden && seasonUI.state ? .epoch !== race.epoch) {
+    if (!quick && race ?.quick ?.garden && seasonUI.state ?.epoch !== race.epoch) {
         seriesUI.leg(race.quick, briefs[race.quick.game].name);
-        game ? .resetInput()
+        game ?.resetInput()
     }
     if (!quick && !race) {
         gardenAward = null;
@@ -9089,7 +9089,7 @@ function updateGardenRace(race) {
         if (!race || quick.ceremony) return;
         if (race.quick && quick.epoch !== race.epoch) {
             if (quick.epoch != null) {
-                if (game ? .supportsField ? .(race)) {
+                if (game ?.supportsField ?.(race)) {
                     arenaReady = false;
                     game.resetInput();
                     seasonUI.clear()
@@ -9104,30 +9104,30 @@ function updateGardenRace(race) {
             $2("entry").hidden = $2("lobby").hidden = true
         }
     }
-    if (race ? .quick) seriesUI.standings(race.quick, briefs[race.quick.game].name, race.spectating);
-    if (race ? .key === "hot-seat") {
+    if (race ?.quick) seriesUI.standings(race.quick, briefs[race.quick.game].name, race.spectating);
+    if (race ?.key === "hot-seat") {
         hotSeatScreen.update(race);
         return
     }
     hotSeatScreen.close();
     if (race) {
-        const entering2 = !seasonUI.state ? .gardenRace;
+        const entering2 = !seasonUI.state ?.gardenRace;
         if (entering2) {
             close2();
             closeReplies();
-            game ? .resetInput()
+            game ?.resetInput()
         }
         seasonUI.update(race);
         if (entering2) redraw();
         if (quick && arenaReady && loader.active) {
-            if (race.quick ? .waiting) loader.waiting(race.quick);
+            if (race.quick ?.waiting) loader.waiting(race.quick);
             else loader.finish()
         }
     } else if (quick) {
-        finishQuick(seasonUI.state ? .kind === "results" ? "complete" : "timeout")
-    } else if (seasonUI.state ? .gardenRace) {
+        finishQuick(seasonUI.state ?.kind === "results" ? "complete" : "timeout")
+    } else if (seasonUI.state ?.gardenRace) {
         seasonUI.clear();
-        game ? .resumeHouse ? .();
+        game ?.resumeHouse ?.();
         redraw()
     }
 }
@@ -9136,14 +9136,14 @@ function redraw() {
     const me = room.players.find(p => p.id === self);
     if (!me) return;
     $2("entry").hidden = true;
-    if (quick && (quick.ceremony || !seasonUI.state ? .quick)) return;
+    if (quick && (quick.ceremony || !seasonUI.state ?.quick)) return;
     if (room.competitive && room.phase === "live" && !seasonUI.state) return;
     if (room.phase === "live" && (me.actor || room.match || seasonUI.state)) {
         $2("lobby").hidden = true;
         document.body.className = freeRoam ? "in-game solo" : "in-game";
         if (seasonUI.state) document.body.classList.add("in-season");
-        if (seasonUI.state ? .show) document.body.classList.add("in-show");
-        if (seasonUI.state ? .mode === "circuit") {
+        if (seasonUI.state ?.show) document.body.classList.add("in-show");
+        if (seasonUI.state ?.mode === "circuit") {
             document.body.classList.add("in-circuit");
             document.body.classList.toggle("circuit-play", seasonUI.state.kind !== "house")
         }
@@ -9162,9 +9162,9 @@ function redraw() {
         const spectator = !!room.match && !room.match.roster.some(p => p.id === me.actor && p.status === "active");
         const mobileHouse = touchDisplay() && !practiceMode && (freeRoam || room.format === "house") && !seasonUI.state;
         $2("who").textContent = mobileHouse && !spectator ? "" : (spectator ? "Spectating \xB7 " : freeRoam ? "Free roam \xB7 " : "") + (benchmark ? "Lucia" : cname(me.actor));
-        voice ? .roster(room.players, self);
+        voice ?.roster(room.players, self);
         whoSpeaks();
-        if (practiceMode && seasonUI.state ? .show ? .view === "arcade") {
+        if (practiceMode && seasonUI.state ?.show ?.view === "arcade") {
             if (!gameLoad) {
                 const generation = rendererGeneration;
                 loader.progress("studio", 0, 1, "Preparing the controls");
@@ -9179,7 +9179,7 @@ function redraw() {
             return
         }
         if (houseParked) {
-            if (!solo && !ackedHouseReady && socket ? .readyState === 1) {
+            if (!solo && !ackedHouseReady && socket ?.readyState === 1) {
                 ackedHouseReady = true;
                 send({
                     t: "houseReady"
@@ -9202,7 +9202,7 @@ function redraw() {
                     })
                 }
             } else if (!loader.active) loader.begin("Entering the house", freeRoam ? "Free roam" : "Multiplayer");
-            gameLoad = ((practiceMode || quick) && ["summit", "mitti", "village", "nazar", "bombtag", "seek", "hatking", "lava", "royale", "stones", "standoff", "lightsout"].includes(seasonUI.state ? .circuit ? .key) ?
+            gameLoad = ((practiceMode || quick) && ["summit", "mitti", "village", "nazar", "bombtag", "seek", "hatking", "lava", "royale", "stones", "standoff", "lightsout"].includes(seasonUI.state ?.circuit ?.key) ?
                 import ("./shared-WUZFAGNE.js") : import ("./shared-JBFFNOYH.js")).then(async module => {
                 if (generation !== rendererGeneration || !room) return;
                 const flight = entering = new AbortController;
@@ -9218,7 +9218,7 @@ function redraw() {
                     entry: () => {
                         if (solo) return solo.checkpoint();
                         const id = room && viewedActor();
-                        const actor = latestFrame ? .actors ? .find(row => row[0] === id);
+                        const actor = latestFrame ?.actors ?.find(row => row[0] === id);
                         return actor && {
                             id,
                             x: actor[1],
@@ -9227,9 +9227,9 @@ function redraw() {
                             doors: latestFrame.doors
                         }
                     },
-                    predictWalk: id => !solo && !practice2 && !reconnecting && socket ? .readyState === WebSocket.OPEN && room ? .format === "house" && !room.match && room.players.some(p => p.id === self && p.actor === id),
+                    predictWalk: id => !solo && !practice2 && !reconnecting && socket ?.readyState === WebSocket.OPEN && room ?.format === "house" && !room.match && room.players.some(p => p.id === self && p.actor === id),
                     fieldReady: epoch => {
-                        if (seasonUI.state ? .epoch !== epoch || !seasonUI.state.quick ? .waiting) return;
+                        if (seasonUI.state ?.epoch !== epoch || !seasonUI.state.quick ?.waiting) return;
                         if (quick) arenaReady = true;
                         send({
                             t: "matchReady",
@@ -9243,7 +9243,7 @@ function redraw() {
                     }),
                     houseBall: solo ? () => solo.ball() : null,
                     houseRush: solo ? () => solo.rush() : null,
-                    standings: () => solo ? .standings() ? ? room ? .leaderboard,
+                    standings: () => solo ?.standings() ?? room ?.leaderboard,
                     boardView: !!solo && params.get("view") === "garden-board",
                     openMenu: openGameMenu,
                     wardrobe: syncCloset,
@@ -9267,13 +9267,13 @@ function redraw() {
                         if (quick) {
                             arenaReady = true;
                             signalMatchEntry();
-                            if (seasonUI.state ? .quick ? .waiting) {
+                            if (seasonUI.state ?.quick ?.waiting) {
                                 loader.waiting(seasonUI.state.quick);
                                 return
                             }
                         }
                         loader.finish();
-                        practice2 ? .ready();
+                        practice2 ?.ready();
                         signalHouseReady();
                         if (arrivalNotice) {
                             notify(arrivalNotice);
@@ -9290,7 +9290,7 @@ function redraw() {
                     expression: chooseExpression,
                     greetingNotice: () => solo ? solo.player.greetingNotice : networkGreeting,
                     dismissReplies: () => closeReplies(false),
-                    canControl: id => (solo || supportsGreetings) && room ? .players.find(p => p.id === self) ? .actor === id,
+                    canControl: id => (solo || supportsGreetings) && room ?.players.find(p => p.id === self) ?.actor === id,
                     comboKick: () => !!solo || supportsKick,
                     peerSpar: () => supportsPeerSpar,
                     act: useAction,
@@ -9298,12 +9298,12 @@ function redraw() {
                     name: cname,
                     dialogueName,
                     overheadName: id => {
-                        const owner = room ? .players.find(p => p.online !== false && p.actor === id);
+                        const owner = room ?.players.find(p => p.online !== false && p.actor === id);
                         if (freeRoam && owner) return soloNickname || cname(id);
-                        return owner ? .name || cname(id)
+                        return owner ?.name || cname(id)
                     },
-                    isPlayer: id => !!room ? .players.some(p => p.actor === id),
-                    canWearPack: practiceMode || benchmark ? null : id => (!!solo || room ? .format === "house") && !!room ? .players.some(p => p.actor === id && p.online !== false && !p.bot && !p.waiting),
+                    isPlayer: id => !!room ?.players.some(p => p.actor === id),
+                    canWearPack: practiceMode || benchmark ? null : id => (!!solo || room ?.format === "house") && !!room ?.players.some(p => p.actor === id && p.online !== false && !p.bot && !p.waiting),
                     hud: drawHud,
                     phone: !practiceMode && (freeRoam || room.format === "house") ? {
                         menu: openGameMenu,
@@ -9314,8 +9314,8 @@ function redraw() {
                     } : null,
                     spatial: (a, d, race, yaw) => {
                         if (!race) liveChat.spatial(a, yaw, d);
-                        speak.dataset.connected = String(!!voice && room ? .phase === "live");
-                        voice ? .spatial(room.players, a, self, d, race, latestFrame ? .gardenCall ? .phase === "race" ? latestFrame.gardenCall.joined : [])
+                        speak.dataset.connected = String(!!voice && room ?.phase === "live");
+                        voice ?.spatial(room.players, a, self, d, race, latestFrame ?.gardenCall ?.phase === "race" ? latestFrame.gardenCall.joined : [])
                     }
                 });
                 if (entering === flight) entering = null;
@@ -9325,17 +9325,17 @@ function redraw() {
                 }
                 game = loaded;
                 game.setActor(viewedActor());
-                if (hotSeatScreen.active) game.pauseForHotSeat ? .();
+                if (hotSeatScreen.active) game.pauseForHotSeat ?.();
                 signalHouseReady();
                 if (latestFrame) game.newFrame(latestFrame);
-                solo ? .start()
+                solo ?.start()
             }).catch(err => {
                 if (generation !== rendererGeneration) return;
                 seriesUI.draw(null);
                 loader.fail(err.message || "The 3D view could not start.", () => location.reload())
             })
         } else {
-            game ? .setActor(viewedActor());
+            game ?.setActor(viewedActor());
             signalHouseReady()
         }
         return
@@ -9367,17 +9367,17 @@ function redraw() {
     $2("ai-option").hidden = !room.competitive;
     $2("start").hidden = !me.host || room.phase !== "lobby";
     $2("rankwrap").hidden = room.phase === "live";
-    if (lobbyOpening && sharedRoamRoom()) selectedHousemate = room.available[0] ? ? null;
+    if (lobbyOpening && sharedRoamRoom()) selectedHousemate = room.available[0] ?? null;
     drawPicks();
-    if (lobbyOpening && !touchDisplay()) $2("cast-list").querySelector('button[tabindex="0"]:not(:disabled)') ? .focus({
+    if (lobbyOpening && !touchDisplay()) $2("cast-list").querySelector('button[tabindex="0"]:not(:disabled)') ?.focus({
         preventScroll: true
     });
     updateClock()
 }
 
 function enterHouseAs(actor) {
-    if (room ? .format !== "house" || room.phase !== "live" || !room.available.includes(actor)) return;
-    if (socket ? .readyState !== WebSocket.OPEN) {
+    if (room ?.format !== "house" || room.phase !== "live" || !room.available.includes(actor)) return;
+    if (socket ?.readyState !== WebSocket.OPEN) {
         notify("Reconnecting to your room\u2026");
         return
     }
@@ -9445,7 +9445,7 @@ function drawPicks() {
             list.append(b);
             b.onclick = () => {
                 $2("draft-kit").textContent = room.format === "circuit" || room.format === "house" ? c.name + " \xB7 " + signatures[c.id].name + ". " + signatures[c.id].detail : c.name + " \xB7 " + kits[c.id].name + ". " + kits[c.id].move + " " + kits[c.id].weak;
-                voice ? .unlock().catch(() => {});
+                voice ?.unlock().catch(() => {});
                 if (room.format === "house" && room.phase === "live") {
                     selectedHousemate = c.id;
                     drawPicks()
@@ -9471,12 +9471,12 @@ function drawPicks() {
         const chosen = social ? id === selectedHousemate : index >= 0;
         b.className = "contestant" + (chosen ? " chosen" : "");
         b.setAttribute("aria-pressed", String(chosen));
-        b.disabled = room.phase === "live" && !room.available.includes(id) || room.phase === "draft" && room.players.find(p => p.id === self) ? .waiting;
-        b.tabIndex = social && id !== (selectedHousemate ? ? room.available[0]) ? -1 : 0;
+        b.disabled = room.phase === "live" && !room.available.includes(id) || room.phase === "draft" && room.players.find(p => p.id === self) ?.waiting;
+        b.tabIndex = social && id !== (selectedHousemate ?? room.available[0]) ? -1 : 0;
         if (sharedRoamRoom()) {
             const owner = room.players.find(p => p.actor === id);
             b.lastElementChild.hidden = !owner;
-            b.lastElementChild.textContent = owner ? .name ? ? ""
+            b.lastElementChild.textContent = owner ?.name ?? ""
         } else {
             b.lastElementChild.hidden = index < 0 || room.phase === "live";
             b.lastElementChild.textContent = index < 0 ? "" : index + 1
@@ -9485,13 +9485,13 @@ function drawPicks() {
 }
 
 function viewedActor() {
-    const id = room.players.find(p => p.id === self) ? .actor,
+    const id = room.players.find(p => p.id === self) ?.actor,
         match = room.match;
-    return seasonUI.camera ? ? (!match || match.roster.some(p => p.id === id && p.status === "active") ? id : match.roster.find(p => p.status === "active") ? .id)
+    return seasonUI.camera ?? (!match || match.roster.some(p => p.id === id && p.status === "active") ? id : match.roster.find(p => p.status === "active") ?.id)
 }
 
 function signalHouseReady() {
-    if (!quick && game && !loader.active && room ? .format === "house" && !ackedHouseReady && socket ? .readyState === 1 && room.players.find(p => p.id === self) ? .actor) {
+    if (!quick && game && !loader.active && room ?.format === "house" && !ackedHouseReady && socket ?.readyState === 1 && room.players.find(p => p.id === self) ?.actor) {
         ackedHouseReady = true;
         send({
             t: "houseReady"
@@ -9500,11 +9500,11 @@ function signalHouseReady() {
 }
 
 function updateClock() {
-    if (room ? .match) {
+    if (room ?.match) {
         const seconds = Math.max(0, Math.ceil((room.match.until - Date.now() - clockSkew) / 1e3));
         $2("house-time").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
     }
-    $2("clock").textContent = room ? .phase === "draft" ? Math.max(0, Math.ceil((room.until - Date.now() - clockSkew) / 1e3)) + "s" : ""
+    $2("clock").textContent = room ?.phase === "draft" ? Math.max(0, Math.ceil((room.until - Date.now() - clockSkew) / 1e3)) + "s" : ""
 }
 setInterval(updateClock, 250);
 $2("allow-ai").onchange = e => send({
@@ -9513,7 +9513,7 @@ $2("allow-ai").onchange = e => send({
 });
 $2("start").onclick = () => {
     enterFromPlayGesture();
-    voice ? .unlock().catch(() => {});
+    voice ?.unlock().catch(() => {});
     send({
         t: "start"
     })
@@ -9566,7 +9566,7 @@ function enterClimb(seat) {
     clearTimeout(reconnectTimer);
     liveChat.reset();
     releaseKeys();
-    voice ? .close();
+    voice ?.close();
     if (!solo) send({
         t: "leave"
     });
@@ -9585,9 +9585,9 @@ function leave() {
         t: "leave"
     });
     tabStore.removeItem(sessionKey);
-    voice ? .close();
-    game ? .dispose();
-    location.replace(room ? .adminOnly ? "/admin" : "/")
+    voice ?.close();
+    game ?.dispose();
+    location.replace(room ?.adminOnly ? "/admin" : "/")
 }
 $2("leave-lobby").onclick = leave;
 $2("load-return").addEventListener("click", event => {
@@ -9624,7 +9624,7 @@ function playerSettings() {
 }
 $2("people").onclick = () => sharedRoamRoom() ? openGameMenu() : playerSettings();
 $2("house-games").onclick = async () => {
-    if (!room ? .adminOnly) return;
+    if (!room ?.adminOnly) return;
     await openHouseBoard()
 };
 async function openHouseBoard() {
@@ -9644,7 +9644,7 @@ async function openHouseBoard() {
 
 function updatePickerReadiness() {
     const btn = $2("house-game-start");
-    if (!btn || !$dialog.open || room ? .match) return;
+    if (!btn || !$dialog.open || room ?.match) return;
     const waiting = room.players.filter(p => p.online && !p.houseReady);
     btn.disabled = waiting.length > 0;
     const status2 = $2("house-ready-status");
@@ -9654,15 +9654,15 @@ var resultsDialog = $2("house-results");
 resultsDialog.addEventListener("cancel", e => e.preventDefault());
 
 function showHouseResults(activity) {
-    if (!activity ? .results) {
+    if (!activity ?.results) {
         if (resultsDialog.open) resultsDialog.close();
         return
     }
     if (resultsDialog.open) return;
     closeReplies();
     close2();
-    game ? .resetInput();
-    voice ? .release();
+    game ?.resetInput();
+    voice ?.release();
     seasonUI.clear();
     const list = $2("house-result-list");
     list.replaceChildren(...activity.results.map(({
@@ -9671,7 +9671,7 @@ function showHouseResults(activity) {
         rank
     }, i) => {
         const row = document.createElement("li");
-        row.value = rank ? ? i + 1;
+        row.value = rank ?? i + 1;
         const place = document.createElement("span"),
             name3 = document.createElement("span"),
             amount = document.createElement("strong");
@@ -9712,12 +9712,12 @@ function drawHud(location2, a) {
     if ($2("location").textContent !== location2) $2("location").textContent = location2;
     actionNow = a;
     const el = $2("interact");
-    if (el.dataset.kind !== (a ? .kind ? ? "")) el.dataset.kind = a ? .kind ? ? "";
+    if (el.dataset.kind !== (a ?.kind ?? "")) el.dataset.kind = a ?.kind ?? "";
     if (el.hidden !== !a) el.hidden = !a;
     if (a) {
         const label3 = $2("interact-label"),
             context = $2("interact-context"),
-            subject = a.context ? ? "";
+            subject = a.context ?? "";
         if (label3.textContent !== a.label || context.textContent !== subject) {
             label3.textContent = a.label;
             context.textContent = subject;
@@ -9735,7 +9735,7 @@ function setExpression(id) {
 }
 window.addEventListener("keydown", e => {
     const face = faceForKey(e.code);
-    if (!face || document.body.classList.contains("circuit-play") || !game || !$2("viewport").dataset.rigReady || $2("playarea").hidden || document.querySelector("dialog[open]") || reservedChord(e) || e.target.closest ? .("input,textarea,select,[contenteditable=true]")) return;
+    if (!face || document.body.classList.contains("circuit-play") || !game || !$2("viewport").dataset.rigReady || $2("playarea").hidden || document.querySelector("dialog[open]") || reservedChord(e) || e.target.closest ?.("input,textarea,select,[contenteditable=true]")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (!e.repeat) setExpression(face)
@@ -9772,12 +9772,12 @@ function chooseExpression(selected) {
         select.onchange = () => {
             solo.chooseActor(select.value);
             redraw();
-            game ? .showPortrait();
+            game ?.showPortrait();
             close2()
         };
         label3.append(select);
         grid.before(label3)
-    }(grid.querySelector("[aria-pressed=true]") ? ? grid.firstElementChild) ? .focus({
+    }(grid.querySelector("[aria-pressed=true]") ?? grid.firstElementChild) ?.focus({
         preventScroll: true
     });
     const views = document.createElement("div");
@@ -9794,18 +9794,18 @@ function chooseExpression(selected) {
         b.textContent = name3;
         b.onclick = () => {
             close2();
-            game ? .showPortrait(angle)
+            game ?.showPortrait(angle)
         };
         views.append(b)
     }
     const studio = document.createElement("a");
     studio.className = "textbtn";
     studio.textContent = "Open cast studio";
-    studio.href = "/cast-studio.html?actor=" + encodeURIComponent(solo ? .player.actor ? ? room ? .players ? .find(p => p.id === self) ? .actor ? ? cast[0].id);
+    studio.href = "/cast-studio.html?actor=" + encodeURIComponent(solo ?.player.actor ?? room ?.players ?.find(p => p.id === self) ?.actor ?? cast[0].id);
     studio.target = "_blank";
     studio.rel = "noopener";
     grid.after(views);
-    if (room ? .adminOnly) views.after(studio)
+    if (room ?.adminOnly) views.after(studio)
 }
 var speakingWith = null;
 var replies = $2("reply-strip");
@@ -9826,7 +9826,7 @@ function closeReplies(resume = false) {
     });
     if (relock && document.pointerLockElement !== viewport) {
         try {
-            viewport.requestPointerLock ? .() ? .catch ? .(() => {})
+            viewport.requestPointerLock ?.() ?.catch ?.(() => {})
         } catch {}
     }
 }
@@ -9841,13 +9841,13 @@ function replyPage(extra) {
         const secondary = ["help", "quote", "nomination"].includes(b.dataset.line);
         b.hidden = secondary !== extra || b.dataset.line === "nomination" && !["scout", "love"].includes(speakingWith)
     }
-    if (focused ? .hidden) moreReplies.focus({
+    if (focused ?.hidden) moreReplies.focus({
         preventScroll: true
     })
 }
 
 function openReplies(id) {
-    game ? .closeGreetings ? .();
+    game ?.closeGreetings ?.();
     if (!id || speakingWith || !game || !settings.dialogue || seasonUI.state || document.querySelector("dialog[open]")) return;
     speakingWith = id;
     returnCapture = document.pointerLockElement === $2("viewport");
@@ -9881,7 +9881,7 @@ function chooseReply(choice) {
 replies.onclick = e => {
     if (e.target.closest("#reply-more")) {
         replyPage(moreReplies.getAttribute("aria-expanded") !== "true");
-        if (e.detail === 0) replies.querySelector("[data-line]:not([hidden])") ? .focus({
+        if (e.detail === 0) replies.querySelector("[data-line]:not([hidden])") ?.focus({
             preventScroll: true
         });
         return
@@ -9910,12 +9910,12 @@ function showCaption(actor, text2, seconds, tag) {
     if (!settings.dialogue) return;
     const el = $2("house-caption"),
         name3 = dialogueName(actor);
-    const selfActor = room ? .players.find(p => p.id === self) ? .actor;
+    const selfActor = room ?.players.find(p => p.id === self) ?.actor;
     $2("caption-who").textContent = (actor === selfActor ? "You" : name3) + " \u2014";
     $2("caption-line").textContent = dialogueText(text2);
     $2("caption-line").lang = /[\u0900-\u097f]/.test(text2) ? "hi" : "en";
     const source = $2("caption-reference");
-    source.hidden = !room ? .adminOnly || !["Show line", "Exit interview", "Post-show caption"].includes(tag);
+    source.hidden = !room ?.adminOnly || !["Show line", "Exit interview", "Post-show caption"].includes(tag);
     if (!source.hidden) source.href = "/hindi-dialogue-preview.html#" + actor;
     el.hidden = false;
     clearTimeout(hideCaption);
@@ -9925,24 +9925,24 @@ function showCaption(actor, text2, seconds, tag) {
 }
 
 function heard(actor, line2, seq, audience, nextTake) {
-    game ? .hear(actor, line2, seq, false, false, audience, nextTake)
+    game ?.hear(actor, line2, seq, false, false, audience, nextTake)
 }
 
 function useAction(a) {
     if (!a || seasonUI.state) return;
     if (a.kind === "deathmatch") {
-        const actor = room ? .players.find(p => p.id === self) ? .actor;
+        const actor = room ?.players.find(p => p.id === self) ?.actor;
         if (!game || !actor) return;
         liveChat.end();
         closeReplies();
         close2();
         releaseKeys();
-        voice ? .spatial(room.players, new Map, self, {});
+        voice ?.spatial(room.players, new Map, self, {});
         enterGardenArena(actor);
         return
     }
     if (a.kind === "climb-buzzer") {
-        if (latestFrame ? .gardenCall ? .phase === "idle") send({
+        if (latestFrame ?.gardenCall ?.phase === "idle") send({
             t: "act",
             action: "buzz",
             target: "ascent"
@@ -9950,7 +9950,7 @@ function useAction(a) {
         return
     }
     if (a.kind === "choose-buzzer") {
-        if (room ? .players.some(p => p.id === self && p.actor && p.online !== false) && latestFrame ? .gardenCall ? .phase === "idle") send({
+        if (room ?.players.some(p => p.id === self && p.actor && p.online !== false) && latestFrame ?.gardenCall ?.phase === "idle") send({
             t: "act",
             action: "buzz",
             target: "garden-buzzer"
@@ -9958,7 +9958,7 @@ function useAction(a) {
         return
     }
     if (a.kind === "tv") {
-        game ? .toggleTV();
+        game ?.toggleTV();
         return
     }
     if (a.kind !== "talk") {
@@ -9976,16 +9976,16 @@ $2("interact").onclick = () => useAction(actionNow);
 function whoSpeaks() {
     if (!room) return;
     const ownLabel = $2("playarea").classList.contains("phone-house") && $2("speak").getAttribute("aria-pressed") === "true";
-    $2("talking").textContent = room.players.filter(p => p.speaking && (p.id === self ? !ownLabel : (voice ? .peers.get(p.id) ? .gain || 0) > .01)).map(p => p.name + " speaking").join(" \xB7 ")
+    $2("talking").textContent = room.players.filter(p => p.speaking && (p.id === self ? !ownLabel : (voice ?.peers.get(p.id) ?.gain || 0) > .01)).map(p => p.name + " speaking").join(" \xB7 ")
 }
 setInterval(() => {
-    if (room ? .phase === "live") whoSpeaks()
+    if (room ?.phase === "live") whoSpeaks()
 }, 400);
 var speak = $2("speak");
 
 function updateTalkLabel(on) {
     speak.setAttribute("aria-pressed", String(on));
-    speak.dataset.connected = String(!!voice && room ? .phase === "live");
+    speak.dataset.connected = String(!!voice && room ?.phase === "live");
     speak.textContent = on ? "Speaking\u2026" : settings.voiceMode === "toggle" ? "Toggle mic " : settings.voiceMode === "off" ? "Mic off " : "Hold to talk ";
     if (!on) {
         const key = document.createElement("kbd");
@@ -9995,23 +9995,23 @@ function updateTalkLabel(on) {
 }
 
 function pressTalk() {
-    if (settings.voiceMode === "off" || room ? .phase !== "live") return;
+    if (settings.voiceMode === "off" || room ?.phase !== "live") return;
     liveChat.pause(true);
-    if (settings.voiceMode === "toggle" && voice ? .pressed) voice.release();
-    else voice ? .press()
+    if (settings.voiceMode === "toggle" && voice ?.pressed) voice.release();
+    else voice ?.press()
 }
 
 function endTalk() {
     liveChat.pause(false);
-    if (settings.voiceMode !== "toggle") voice ? .release()
+    if (settings.voiceMode !== "toggle") voice ?.release()
 }
 window.addEventListener("microphone-change", () => {
-    voice ? .resetMicrophone();
+    voice ?.resetMicrophone();
     liveChat.end()
 });
 window.addEventListener("voice-mode-change", () => {
-    if (settings.voiceMode === "off") voice ? .resetMicrophone();
-    else voice ? .release();
+    if (settings.voiceMode === "off") voice ?.resetMicrophone();
+    else voice ?.release();
     updateTalkLabel(false)
 });
 window.addEventListener("race-mic-down", pressTalk);
@@ -10023,7 +10023,7 @@ function releaseKeys() {
     releaseTalk();
     voiceKeys.clear();
     liveChat.pause(false);
-    voice ? .release()
+    voice ?.release()
 }
 window.addEventListener("bindings-change", () => {
     releaseKeys();
@@ -10044,7 +10044,7 @@ var releaseTalk = holdButton(speak, () => {
     if (!voiceKeys.size) endTalk()
 });
 window.addEventListener("keydown", e => {
-    if (matchesKey("voice", e.code) && !e.target.closest ? .("input,textarea,select,[contenteditable=true]") && !e.repeat && !reservedChord(e) && room ? .phase === "live" && !document.querySelector("dialog[open]")) {
+    if (matchesKey("voice", e.code) && !e.target.closest ?.("input,textarea,select,[contenteditable=true]") && !e.repeat && !reservedChord(e) && room ?.phase === "live" && !document.querySelector("dialog[open]")) {
         e.preventDefault();
         if (!voiceKeys.size && !talkHeld) pressTalk();
         voiceKeys.add(e.code)
@@ -10079,14 +10079,14 @@ async function startFreeRoam() {
         }
         solo = createFreeRoam(m => {
             latestFrame = m;
-            game ? .newFrame(m)
+            game ?.newFrame(m)
         }, heard, spot, params.get("actor"), params.get("view"), updateGardenRace, enterClimb);
         window.addEventListener("pagehide", () => solo.stop());
         window.addEventListener("pageshow", event => {
             if (event.persisted && game) solo.start()
         });
         self = solo.player.id;
-        soloNickname = friends.me ? .name || deviceStore.getItem("bb20-name") || "";
+        soloNickname = friends.me ?.name || deviceStore.getItem("bb20-name") || "";
         room = {
             phase: "live",
             players: [solo.player]
@@ -10163,14 +10163,14 @@ if (practiceMode) {
         state: s => seasonUI.update(s),
         frame(packet) {
             latestFrame = packet;
-            game ? .newFrame(packet)
+            game ?.newFrame(packet)
         },
         stop() {
             close2();
             retireRenderer();
             loader.finish();
             seasonUI.clear();
-            game ? .dispose();
+            game ?.dispose();
             game = null;
             gameLoad = null
         }
@@ -10185,7 +10185,7 @@ if (practiceMode) {
         code: session.code,
         name: session.name
     });
-    window.addEventListener("pointerdown", () => voice ? .unlock().catch(() => {}), {
+    window.addEventListener("pointerdown", () => voice ?.unlock().catch(() => {}), {
         once: true
     })
 } else if (params.has("house")) entryForm(false, params.get("house"));
@@ -10210,7 +10210,7 @@ if (!practiceMode && !freeRoam && !adminFormat) {
 }
 
 function currentScreen() {
-    if (room ? .adminOnly) return null;
+    if (room ?.adminOnly) return null;
     const panel = $dialog.open ? $dialog.dataset.screen : "";
     if (panel === "chat" || panel === "leaderboard") return panel;
     if (panel === "friends") return "social";
@@ -10218,17 +10218,17 @@ function currentScreen() {
     if (panel === "closet-picker") return "wardrobe";
     if (panel === "quick" || matchmaking.active) return "queue";
     if (loader.active || freeRoam && !game) return "loading";
-    if (hotSeatScreen.active) return seasonUI.state ? .spectating ? "spectate" : "hotseat";
-    if (quick ? .ceremony || seasonUI.state ? .kind === "results") return "results";
-    if (seasonUI.state ? .kind !== "house" && seasonUI.state ? .circuit) {
+    if (hotSeatScreen.active) return seasonUI.state ?.spectating ? "spectate" : "hotseat";
+    if (quick ?.ceremony || seasonUI.state ?.kind === "results") return "results";
+    if (seasonUI.state ?.kind !== "house" && seasonUI.state ?.circuit) {
         const s = seasonUI.state;
-        if (s.spectating || s.roster ? .some(p => p.id === s.me ? .id && !p.playing)) return "spectate";
+        if (s.spectating || s.roster ?.some(p => p.id === s.me ?.id && !p.playing)) return "spectate";
         return s.circuit.key || "match"
     }
-    if (quick ? .key) return quick.key === "hot-seat" ? "hotseat" : quick.key;
+    if (quick ?.key) return quick.key === "hot-seat" ? "hotseat" : quick.key;
     if (liveChat.active || speakingWith) return "dialogue";
     if (freeRoam) return "solo";
-    if (room ? .phase === "live" && room.players.some(p => p.id === self && p.actor)) return "house";
+    if (room ?.phase === "live" && room.players.some(p => p.id === self && p.actor)) return "house";
     if (room || panel === "room-entry" || panel === "room-from-browser" || $dialog.open && $2("rooms-list")) return "rooms";
     return "home"
 }

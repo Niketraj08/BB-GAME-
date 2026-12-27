@@ -176,7 +176,7 @@ function scoreBuzzerCall(h, call) {
     for (const player of call.arena.players.values()) {
         const actor = call.entries.get(player.id),
             row = results.get(actor);
-        if (!row ? .played) continue;
+        if (!row ?.played) continue;
         const score = remember(board, player);
         score.points += row.award;
         score.wins += race.cast[actor].wins
@@ -193,7 +193,7 @@ function tickBuzzerSeason(h, now) {
         board.day = day;
         board.rev++
     }
-    if (now >= seasonCutoff(board) && (!h.gardenCall ? .ranked || h.gardenCall.scored)) {
+    if (now >= seasonCutoff(board) && (!h.gardenCall ?.ranked || h.gardenCall.scored)) {
         for (const p of h.players.values()) remember(board, p);
         board.closed = true;
         board.rev++
@@ -280,7 +280,7 @@ function seriesField(q, players, excluded, random) {
         taken = new Set(humans.map(p => p.actor));
     const candidates = shuffledSeries(cast.map(c => c.id).filter(id => !taken.has(id)), n2 => Math.floor(random() * n2)).sort((a, b) => Number(excluded.has(a)) - Number(excluded.has(b)));
     const count2 = fieldSize(humans.length) - humans.length;
-    const bots = [...new Set([...q.bots ? ? [], ...candidates])].filter(id => !taken.has(id)).slice(0, count2);
+    const bots = [...new Set([...q.bots ?? [], ...candidates])].filter(id => !taken.has(id)).slice(0, count2);
     q.bots = bots;
     for (const player of humans)
         if (!q.scores.has(player.id)) {
@@ -359,7 +359,7 @@ var finishOffset = .35;
 
 function summitFrameTime(previous, current, lastDrawn, intervalMs, packetAgeMs) {
     const delayed = current + (packetAgeMs - intervalMs) / 1e3;
-    return Math.min(current, Math.max(previous ? ? current, lastDrawn, delayed))
+    return Math.min(current, Math.max(previous ?? current, lastDrawn, delayed))
 }
 var summitLevels = [{
     name: "Ration Ki Race",
@@ -454,7 +454,7 @@ function summitQuota(count2, level) {
 var productions = ["D B C F P G C D S M C F P G", "G B F P G C M G D C F P G S", "S B C M S F P G C S M S C D S", "G B M C F P G C M G S F P G C", "M B C F P G M C D M C F P G M D"];
 
 function longCourse(seed, level, mapIndex, edition) {
-    const index2 = mapIndex ? ? (seed - level * 1013 >>> 0) % summitMaps.length,
+    const index2 = mapIndex ?? (seed - level * 1013 >>> 0) % summitMaps.length,
         map = summitMaps[index2];
     const tokens = ["start", ...productions[index2].split(" ")];
     if (level === 1) tokens.splice(tokens.indexOf("C") + 1, 0, "M", "S");
@@ -795,9 +795,9 @@ function obstaclePose(h, t, switchTimes) {
     }
     let aperture = h.kind === "shutter" ? Math.min(h.span, .36 + (1 + Math.sin(angle2)) * .88) : 0;
     if (h.switchId != null) {
-        const pressed = switchTimes ? .[h.switchId],
-            age = t - (pressed ? .start ? ? -Infinity),
-            remaining = (pressed ? .until ? ? -Infinity) - t;
+        const pressed = switchTimes ?.[h.switchId],
+            age = t - (pressed ?.start ?? -Infinity),
+            remaining = (pressed ?.until ?? -Infinity) - t;
         const open = Math.max(0, Math.min(1, age / .18, remaining / .24));
         aperture = .03 + (h.span - .03) * open
     }
@@ -869,7 +869,7 @@ var signalDuration = 2.45;
 var blackoutGrace = 2.5;
 
 function showingOwnResult(body, time) {
-    const at = body ? .finish ? ? body ? .outAt;
+    const at = body ?.finish ?? body ?.outAt;
     return at != null && body.done && !body.away && time - at < .87
 }
 var plazaRadius = 10.6;
@@ -1165,11 +1165,11 @@ function startLava(s) {
 function lavaAction(s, id, cmd, t) {
     const r = s.runs[id];
     if (!r || r.outAt != null || r.away || s.resolvedAt != null || t < 0 || t >= lavaSeconds) return false;
-    if (cmd === "jump" && t >= (r.cool.jump ? ? 0)) {
+    if (cmd === "jump" && t >= (r.cool.jump ?? 0)) {
         r.jumpUntil = t + .12;
         return true
     }
-    if (cmd !== "push" || t < (r.cool.push ? ? 0)) return false;
+    if (cmd !== "push" || t < (r.cool.push ?? 0)) return false;
     r.cool.push = t + .8;
     r.pushedAt = t;
     const ax = r.input.ax,
@@ -1211,8 +1211,8 @@ function botInput(s, id, r, t) {
             }
         }
     }
-    const dx = (r.goal ? .x ? ? r.x) - r.x,
-        dz = (r.goal ? .z ? ? r.z) - r.z,
+    const dx = (r.goal ?.x ?? r.x) - r.x,
+        dz = (r.goal ?.z ?? r.z) - r.z,
         d = Math.hypot(dx, dz);
     r.input = {
         x: d > .22 ? dx / d : 0,
@@ -1309,7 +1309,7 @@ function openFloor(x, z, r = .23) {
         rr = r / cell;
     for (let j = Math.floor(gz - rr); j <= Math.floor(gz + rr); j++)
         for (let i = Math.floor(gx - rr); i <= Math.floor(gx + rr); i++) {
-            if (rows[j] ? .[i] === ".") continue;
+            if (rows[j] ?.[i] === ".") continue;
             const dx = Math.max(i - gx, 0, gx - i - 1),
                 dz = Math.max(j - gz, 0, gz - j - 1);
             if (dx * dx + dz * dz <= rr * rr) return false
@@ -1515,24 +1515,24 @@ function startSeek(s, random, previous) {
         random,
         heat: previous ? 2 : 1,
         leg: 0,
-        previous: previous ? .scores ? ? {},
+        previous: previous ?.scores ?? {},
         visited: [],
-        past: previous ? .visited ? ? [],
+        past: previous ?.visited ?? [],
         monsters: [],
-        order: previous ? .order ? ? shuffled(random, monsterTypes)
+        order: previous ?.order ?? shuffled(random, monsterTypes)
     };
     const ids = Object.keys(s.runs),
-        home = padSite(random, null, previous ? .visited ? ? []);
+        home = padSite(random, null, previous ?.visited ?? []);
     g.visited.push(home);
     nextSignal(g, home);
     g.entrants = ids.length;
     const firstRoute = pathTo(home, g.pad, g.field),
-        turn = firstRoute.find(p => distance(p, home) > .65) ? ? g.pad;
+        turn = firstRoute.find(p => distance(p, home) > .65) ?? g.pad;
     const spots = spawnGroup(home, ids.length, Math.atan2(turn.x - home.x, turn.z - home.z));
     ids.forEach((id, i) => {
         const r = s.runs[id],
             spot = spots[i],
-            way = pathTo(spot, g.pad, g.field).find(p => distance(p, spot) > .5) ? ? g.pad;
+            way = pathTo(spot, g.pad, g.field).find(p => distance(p, spot) > .5) ?? g.pad;
         const heading = Math.atan2(way.x - spot.x, way.z - spot.z);
         Object.assign(r, spot, {
             heading,
@@ -1550,7 +1550,7 @@ function startSeek(s, random, previous) {
             stamped: 0,
             bank: 0,
             stampAt: -10,
-            away: !!previous ? .away.includes(id),
+            away: !!previous ?.away.includes(id),
             path: [],
             planAt: 0,
             crouched: false,
@@ -1684,8 +1684,8 @@ function planMonster(m, players, g, t) {
             target = [id, r]
         }
     }
-    m.target = target ? .[0] ? ? null;
-    const dest = target ? .[1] ? ? (!m.roam || distance(m, m.roam) < 1 ? m.roam = roamSite(g.random) : m.roam);
+    m.target = target ?.[0] ?? null;
+    const dest = target ?.[1] ?? (!m.roam || distance(m, m.roam) < 1 ? m.roam = roamSite(g.random) : m.roam);
     m.path = pathTo(m, dest);
     m.planAt = t + (target ? .55 : 1.6)
 }
@@ -1814,7 +1814,7 @@ function huntScores(s) {
 function seekResults(s, entries) {
     const current = huntScores(s);
     for (const e of entries) {
-        const both = (s.seek.previous[e.id] ? ? 0) + current[e.id];
+        const both = (s.seek.previous[e.id] ?? 0) + current[e.id];
         e.score = e.award = s.royale ? Math.round(both / 2) : both;
         e.played = e.award > 0;
         s.cast[e.id].total += e.award
@@ -1835,7 +1835,7 @@ function seekView(s, id) {
         deadline: g.deadline,
         pad: g.pad,
         radius: safeRadius,
-        previous: g.previous[id] ? ? 0,
+        previous: g.previous[id] ?? 0,
         monsters: g.monsters.map(m => ({
             type: m.type,
             x: round(m.x),
@@ -2002,14 +2002,14 @@ function nearest(grid2, x, z) {
 }
 
 function navigate(s, r, x, z) {
-    const grid2 = grids[s.crown ? 1 : 0] ? ? = navGrid(!!s.crown);
+    const grid2 = grids[s.crown ? 1 : 0] ??= navGrid(!!s.crown);
     const a = nearest(grid2, r.x, r.z),
         goal = nearest(grid2, x, z);
     if (a === goal || Math.hypot(x - r.x, z - r.z) < 1) return {
         x,
         z
     };
-    const memo = (s.tag ? ? s.crown).paths;
+    const memo = (s.tag ?? s.crown).paths;
     let next = memo.get(goal);
     if (!next) {
         next = new Int16Array(size).fill(-1);
@@ -2042,12 +2042,12 @@ function navigate(s, r, x, z) {
 var dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function runnerAction(r, cmd, t) {
-    if (cmd === "jump" && t >= (r.cool.jump ? ? 0)) {
+    if (cmd === "jump" && t >= (r.cool.jump ?? 0)) {
         r.queued = t + .16;
         r.cool.jump = t + .26;
         return true
     }
-    if (cmd === "slide" && r.grounded && r.speed > 2.6 && t >= (r.cool.slide ? ? 0)) {
+    if (cmd === "slide" && r.grounded && r.speed > 2.6 && t >= (r.cool.slide ?? 0)) {
         r.slide = t + .52;
         r.cool.slide = t + 1.8;
         r.active = true;
@@ -2061,7 +2061,7 @@ function runnerAction(r, cmd, t) {
 function chaseRoute(s, r, goal, t) {
     const royal = !!s.crown,
         up = r.y >= roofY - .08,
-        high = (goal.y ? ? ground(goal.x, goal.z, royal)) >= roofY - .08;
+        high = (goal.y ?? ground(goal.x, goal.z, royal)) >= roofY - .08;
     const end = Math.sign(goal.z),
         side = Math.sign(goal.x) || Math.sign(r.x) || 1;
     if (royal && high) {
@@ -2361,7 +2361,7 @@ function planBots(s, t, ids) {
             if (tagTarget(s, id)) tagAction(s, id, "pass")
         } else {
             if (!r.route || dist2(r, r.route) < 1.5 || t >= r.planUntil || c && dist2(c, r.route) < 5) {
-                const danger = c ? ? {
+                const danger = c ?? {
                     x: 0,
                     z: 0
                 };
@@ -2463,7 +2463,7 @@ function tagView(s, id) {
 function tagResults(s, entries) {
     for (const e of entries) {
         const r = s.runs[e.id];
-        e.outAt = r.outAt ? ? null;
+        e.outAt = r.outAt ?? null;
         e.played = !r.away && r.outAt == null;
         e.award = e.score = e.played ? 100 : 0;
         e.rank = e.played ? 1 : 1 + eligible(s).length;
@@ -2541,7 +2541,7 @@ function touches(r, target, radius, t) {
 
 function transferOnContact(s, ids, t) {
     const g = s.crown,
-        target = s.runs[g.carrier] ? ? centre;
+        target = s.runs[g.carrier] ?? centre;
     const radius = g.carrier ? touchRadius : pickupRadius;
     let winner = null,
         nearest2 = Infinity;
@@ -2605,7 +2605,7 @@ function plan(s, ids, t) {
                 }
                 r.rethink = t + 2.2
             }
-            goal = r.escape ? ? centre
+            goal = r.escape ?? centre
         } else if (g.inContact.has(id)) {
             const angle2 = Math.atan2(r.z - goal.z, r.x - goal.x);
             goal = {
@@ -2614,8 +2614,8 @@ function plan(s, ids, t) {
                 z: r.z + 2 * Math.sin(angle2)
             }
         }
-        const dest = distance2(r, goal) < 4 && Math.abs((goal.y ? ? 0) - r.y) < 1.25 && clearPath(r, { ...goal,
-            y: goal.y ? ? 0
+        const dest = distance2(r, goal) < 4 && Math.abs((goal.y ?? 0) - r.y) < 1.25 && clearPath(r, { ...goal,
+            y: goal.y ?? 0
         }, t, 0, true) ? goal : chaseRoute(s, r, goal, t);
         const dx = dest.x - r.x,
             dz = dest.z - r.z,
@@ -2645,7 +2645,7 @@ function crownView(s) {
     const g = s.crown;
     return {
         carrier: g.carrier,
-        grabbedAt: g.grabbedAt ? ? null,
+        grabbedAt: g.grabbedAt ?? null,
         changes: g.changes,
         protectedUntil: g.protectedUntil
     }
@@ -2718,7 +2718,7 @@ function nazarCourse(seed, random) {
 }
 
 function lightAt(course, t) {
-    return course.phases.find(p => t < p.end) ? ? course.phases.at(-1)
+    return course.phases.find(p => t < p.end) ?? course.phases.at(-1)
 }
 
 function nazarTurnAngle(signal, time) {
@@ -2729,7 +2729,7 @@ function nazarTurnAngle(signal, time) {
         turnSeconds
     } = signal;
     if (light !== "green" && light !== "amber") return 0;
-    const duration = turnSeconds ? ? (light === "amber" ? .74 : .64);
+    const duration = turnSeconds ?? (light === "amber" ? .74 : .64);
     const u = bound((time - since) / duration, 0, 1);
     const eased = u * u * (3 - 2 * u);
     return turnDir * Math.PI * (light === "green" ? eased : 1 - eased)
@@ -2798,7 +2798,7 @@ function advanceNazar(s, dt, now) {
             r.actAt = t
         }
     }
-    if (Object.values(s.runs).every(r => r.finish != null || r.outAt != null)) s.resolvedAt ? ? = t
+    if (Object.values(s.runs).every(r => r.finish != null || r.outAt != null)) s.resolvedAt ??= t
 }
 
 function nazarView(s) {
@@ -2817,10 +2817,10 @@ function nazarView(s) {
 function nazarResults(s, rows2) {
     for (const e of rows2) {
         const r = s.runs[e.id];
-        e.outAt = r.outAt ? ? null;
+        e.outAt = r.outAt ?? null;
         e.played = r.finish != null
     }
-    rows2.sort((a, b) => (a.finish ? ? Infinity) - (b.finish ? ? Infinity) || s.runs[b.id].progress - s.runs[a.id].progress);
+    rows2.sort((a, b) => (a.finish ?? Infinity) - (b.finish ?? Infinity) || s.runs[b.id].progress - s.runs[a.id].progress);
     let rank = 1;
     rows2.forEach((e, i) => {
         if (i && (e.finish !== rows2[i - 1].finish || s.runs[e.id].progress !== s.runs[rows2[i - 1].id].progress)) rank = i + 1;
@@ -2856,12 +2856,12 @@ function index(x, z) {
         v = Math.round((z + 10) * 10);
     return u < 0 || u >= 320 || v < 0 || v >= 210 ? -1 : u + v * 320
 }
-var courtyardGrid = () => paths ? ? = unpack(pathRuns);
+var courtyardGrid = () => paths ??= unpack(pathRuns);
 var courtyardFloor = (x, z) => courtyardGrid()[index(x, z)] ? 0 : null;
 
 function courtyardSolid(x, y, z, states, t) {
     const i = index(x, z);
-    return i < 0 || y < 0 || y >= 3.2 || !!((solids2 ? ? = unpack(wallRuns))[i] & 1 << Math.floor(y * 5)) || !!states && doorSolid(states, t, x, y, z)
+    return i < 0 || y < 0 || y >= 3.2 || !!((solids2 ??= unpack(wallRuns))[i] & 1 << Math.floor(y * 5)) || !!states && doorSolid(states, t, x, y, z)
 }
 var spawns = [
     [3, -6],
@@ -3032,7 +3032,7 @@ function sample(data, x, z) {
 }
 
 function villageFloor(x, z) {
-    floors ? ? = unpack2(floorRuns);
+    floors ??= unpack2(floorRuns);
     const u = ix(x),
         v = ix(z),
         nearest2 = sample(floors, Math.round(u), Math.round(v));
@@ -3050,12 +3050,12 @@ function villageFloor(x, z) {
 }
 
 function villageWall(x, z) {
-    cover2 ? ? = unpack2(coverRuns);
+    cover2 ??= unpack2(coverRuns);
     return !!sample(cover2, Math.round(ix(x)), Math.round(ix(z)))
 }
 
 function villageSolid(x, y, z) {
-    solids3 ? ? = unpack2(solidRuns, true);
+    solids3 ??= unpack2(solidRuns, true);
     const band = Math.floor((y + 1) * 2);
     return band >= 0 && band < 16 && !!(sample(solids3, Math.round(ix(x)), Math.round(ix(z))) & 1 << band)
 }
@@ -3079,8 +3079,8 @@ function villageSpawn(index2) {
 }
 
 function jumpVillage(r, t) {
-    if (r.respawnAt || r.stun > t || r.input.crouch || r.crouched || t < (r.nextJump ? ? 0)) return false;
-    if (r.airborne && t > (r.edgeUntil ? ? -1)) {
+    if (r.respawnAt || r.stun > t || r.input.crouch || r.crouched || t < (r.nextJump ?? 0)) return false;
+    if (r.airborne && t > (r.edgeUntil ?? -1)) {
         if (r.vy < 0 && r.y - r.ground < .55) {
             r.jumpUntil = t + .115;
             return true
@@ -3101,7 +3101,7 @@ function moveVillage(r, dt, t, doors2) {
     const yard2 = r.map === "docks",
         bank = r.map === "bank";
     const solid = r.map === "house" ? (x, y, z) => courtyardSolid(x, y, z, doors2, t) : (x, y, z) => bank ? bankSolid(x, y, z, doors2, t) : villageSolid(x, y, z);
-    const floor = r.map === "house" ? courtyardFloor : (x, z) => bank ? bankFloor(x, z, r.ground ? ? r.y) : yard2 ? dockFloor(x, z, .23) : villageFloor(x, z);
+    const floor = r.map === "house" ? courtyardFloor : (x, z) => bank ? bankFloor(x, z, r.ground ?? r.y) : yard2 ? dockFloor(x, z, .23) : villageFloor(x, z);
     r.crouched = !r.airborne && input.crouch === true;
     if (!r.airborne && r.jumpUntil >= t) jumpVillage(r, t);
     if (r.airborne) {
@@ -4012,14 +4012,14 @@ function cycleTarget(ids, current, direction = 0, fallback = null) {
 }
 
 function watchState(state, current, direction = 0, order = null) {
-    if (state ? .kind !== "round" || state.quick ? .waiting || state.replay) return null;
+    if (state ?.kind !== "round" || state.quick ?.waiting || state.replay) return null;
     const v = state.circuit,
-        own = v.bodies[state.me ? .id];
+        own = v.bodies[state.me ?.id];
     const live = b => !!b && !b.done && !b.away && !(b.respawnAt > v.time);
     if (live(own)) return null;
-    const ids = (order ? ? Object.keys(v.bodies)).filter(id => live(v.bodies[id]));
+    const ids = (order ?? Object.keys(v.bodies)).filter(id => live(v.bodies[id]));
     return {
-        focus: cycleTarget(ids, current, direction, v.crown ? .carrier ? ? v.tag ? .carrier),
+        focus: cycleTarget(ids, current, direction, v.crown ?.carrier ?? v.tag ?.carrier),
         count: ids.length
     }
 }
@@ -4031,7 +4031,7 @@ function drivingOrder(bodies) {
     return Object.keys(bodies).sort((a, b) => {
         const x = bodies[a],
             y = bodies[b];
-        return (x.place ? ? Infinity) - (y.place ? ? Infinity) || (x.finish ? ? Infinity) - (y.finish ? ? Infinity) || y.station - x.station || x.grid - y.grid
+        return (x.place ?? Infinity) - (y.place ?? Infinity) || (x.finish ?? Infinity) - (y.finish ?? Infinity) || y.station - x.station || x.grid - y.grid
     })
 }
 
@@ -4040,15 +4040,15 @@ function dirtWatch(v, me, follow, cycle = false) {
         own = v.bodies[me];
     const racing = order.filter(id => v.bodies[id].finish == null && !v.bodies[id].away);
     const watching = !own || own.finish != null;
-    const focus = watching ? cycleTarget(racing, follow, cycle && racing.includes(follow) ? 1 : 0) ? ? me ? ? order[0] : me;
+    const focus = watching ? cycleTarget(racing, follow, cycle && racing.includes(follow) ? 1 : 0) ?? me ?? order[0] : me;
     return {
         focus,
         watching,
         canCycle: watching && racing.length > 1,
         rank: order.indexOf(focus) + 1,
         field: order.length,
-        place: own ? .finish == null ? null : own.place ? ? order.indexOf(me) + 1,
-        celebrate: own ? .finish != null && v.time - own.finish < 2.6
+        place: own ?.finish == null ? null : own.place ?? order.indexOf(me) + 1,
+        celebrate: own ?.finish != null && v.time - own.finish < 2.6
     }
 }
 
@@ -4152,7 +4152,7 @@ function dirtGrid(index2) {
 
 function driveRival(r, field, seed, t) {
     r.active = true;
-    if (t < (r.reactAt ? ? 0)) return;
+    if (t < (r.reactAt ?? 0)) return;
     r.reactAt = t + .1;
     const style = ((seed >>> 0) + r.grid * 17) % 7;
     const pace = 15.6 + style * .67,
@@ -4232,7 +4232,7 @@ function driveDirt(r, i, dt, t) {
         rl = tread(.855, -1.144),
         rr = tread(-.855, -1.144);
     const height = (fl + fr + rl + rr) * .25;
-    const groundRise = clamp((height - (r.groundHeight ? ? height)) / dt, -4.6, 3.7);
+    const groundRise = clamp((height - (r.groundHeight ?? height)) / dt, -4.6, 3.7);
     r.groundHeight = height;
     r.vy -= 19.6 * dt;
     r.y += r.vy * dt;
@@ -4837,7 +4837,7 @@ function canPressBuzzer(h, p) {
 }
 
 function nextMap(h, random) {
-    if (!h.mapBag ? .length) {
+    if (!h.mapBag ?.length) {
         h.mapBag = shuffle(summitMaps.map((_, i) => i), random);
         const last = h.mapBag.length - 1;
         if (h.mapBag[last] === h.lastMap)[h.mapBag[0], h.mapBag[last]] = [h.mapBag[last], h.mapBag[0]]
@@ -4882,7 +4882,7 @@ function registerClimb(h, starter, now) {
 }
 
 function registerSeries(h, starter, now, random = Math.random) {
-    const pool = (h.matchPool ? ? seriesPool).slice(),
+    const pool = (h.matchPool ?? seriesPool).slice(),
         deck = drawLineup(pool, n2 => Math.floor(random() * n2));
     registerBuzzer(h, starter, now, deck[0], random);
     h.gardenCall.series = {
@@ -4927,7 +4927,7 @@ function gardenCallView(h, now) {
         } : {},
         phase: call.arena ? "race" : "join",
         id: call.id,
-        race: call.race ? ? "summit",
+        race: call.race ?? "summit",
         map: call.map,
         seed: call.seed,
         left: Math.max(0, (call.until - now) / 1e3),
@@ -5202,8 +5202,8 @@ var doors = [{
     width: 2.13,
     inferred: true
 }];
-var initialDoors = Object.fromEntries(doors.map(door => [door.id, door.initiallyOpen ? ? true]));
-var isDoorOpen = (door, state = {}) => state[door.id] ? ? initialDoors[door.id];
+var initialDoors = Object.fromEntries(doors.map(door => [door.id, door.initiallyOpen ?? true]));
+var isDoorOpen = (door, state = {}) => state[door.id] ?? initialDoors[door.id];
 var gardenEntranceView = {
     id: "garden-entrance",
     room: "garden",
@@ -5399,7 +5399,7 @@ for (const side of [-1, 1])
     }
 
 function roomAt(x, z) {
-    return rooms.find(r => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) ? .id ? ? null
+    return rooms.find(r => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) ?.id ?? null
 }
 
 function wallPieces(room) {
@@ -5751,8 +5751,8 @@ for (const w of walls)
     if (w.axis === "x") bucket(segments, w, w.start, w.fixed, w.end, w.fixed);
     else bucket(segments, w, w.fixed, w.start, w.fixed, w.end);
 for (const b of blockers) {
-    const rx = b.r ? ? b.w / 2,
-        rz = b.r ? ? b.d / 2;
+    const rx = b.r ?? b.w / 2,
+        rz = b.r ?? b.d / 2;
     bucket(obstacles, b, b.x - rx, b.z - rz, b.x + rx, b.z + rz)
 }
 for (const d of doors) {
@@ -5782,12 +5782,12 @@ function inDoorway(door, x, z, radius = .3) {
 
 function walkable(x, z, states = {}, radius = .29, furniture = true) {
     const cell5 = Math.floor(x / 4) * 1024 + Math.floor(z / 4);
-    if (!roomAt(x, z) || (radius > .9 ? walls : segments.get(cell5) ? ? empty).some(w => wallHit(x, z, w, radius + .075))) return false;
-    for (const door of radius > .9 ? doors : doorCells.get(cell5) ? ? empty) {
+    if (!roomAt(x, z) || (radius > .9 ? walls : segments.get(cell5) ?? empty).some(w => wallHit(x, z, w, radius + .075))) return false;
+    for (const door of radius > .9 ? doors : doorCells.get(cell5) ?? empty) {
         if (!isDoorOpen(door, states) && inDoorway(door, x, z, radius)) return false
     }
     if (furniture)
-        for (const ob of radius > .9 ? blockers : obstacles.get(cell5) ? ? empty) {
+        for (const ob of radius > .9 ? blockers : obstacles.get(cell5) ?? empty) {
             if (ob.r) {
                 if ((ob.x - x) ** 2 + (ob.z - z) ** 2 < (ob.r + radius) ** 2) return false
             } else if (ob.oval) {
@@ -5948,7 +5948,7 @@ function nearbyFixture(items, x, z, range, states, occupied) {
     let result = null,
         best = range * range;
     for (const item of items) {
-        if (item.room !== room || occupied ? .has(item.id)) continue;
+        if (item.room !== room || occupied ?.has(item.id)) continue;
         const approach = item.clip === "sleep" || item.clip === "toilet";
         const distance3 = (x - (approach ? item.standX : item.x)) ** 2 + (z - (approach ? item.standZ : item.z)) ** 2;
         if (distance3 >= best) continue;
@@ -5958,7 +5958,7 @@ function nearbyFixture(items, x, z, range, states, occupied) {
                 t = Math.max(0, 1 - .68 / Math.max(.01, length));
             reachable = clearWalkSegment(x, z, x + (item.x - x) * t, z + (item.z - z) * t, states, .17)
         }
-        if (reachable || clearWalkSegment(x, z, item.standX ? ? item.x, item.standZ ? ? item.z, states)) {
+        if (reachable || clearWalkSegment(x, z, item.standX ?? item.x, item.standZ ?? item.z, states)) {
             result = item;
             best = distance3
         }

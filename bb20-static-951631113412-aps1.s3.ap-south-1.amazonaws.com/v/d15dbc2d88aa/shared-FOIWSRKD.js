@@ -99,7 +99,7 @@ function moment(key, before, after) {
         summit: "Clears a checkpoint",
         rally: "Clears a gate",
         beacon: "Tunes a transmitter"
-    }[key] ? ? "Clears a crossing"];
+    }[key] ?? "Clears a crossing"];
     if (after.act === "jump" && before.act !== "jump") return [3, "Takes the jump"];
     if (after.speed > 1 && before.speed <= 1) return [1, "Leaves the line"];
     return null
@@ -127,7 +127,7 @@ function createReplay() {
         }
         if (state.kind !== "round") return;
         const view = state.circuit,
-            identity = [state.epoch, view.key, view.index, view.seed, view.seek ? .heat ? ? 0].join("/");
+            identity = [state.epoch, view.key, view.index, view.seed, view.seek ?.heat ?? 0].join("/");
         if (identity !== round) {
             reset();
             round = identity
@@ -145,7 +145,7 @@ function createReplay() {
                 const before = last.bodies[id],
                     event = before && moment(view.key, before, body);
                 if (!event) continue;
-                const weight = event[0] + (id === state.me ? .id ? .35 : 0);
+                const weight = event[0] + (id === state.me ?.id ? .35 : 0);
                 if (clip && weight <= clip.weight) continue;
                 clip = {
                     id,
@@ -221,7 +221,7 @@ var routes = {
 };
 
 function yieldDuringLoad() {
-    if (globalThis.scheduler ? .yield) return globalThis.scheduler.yield();
+    if (globalThis.scheduler ?.yield) return globalThis.scheduler.yield();
     return new Promise(resolve => setTimeout(resolve, 0))
 }
 
@@ -264,8 +264,8 @@ function mountLoadingScreen() {
         element("load-mode").textContent = mode;
         element("load-title").textContent = title;
         const link = element("load-return");
-        link.href = returnLink ? .href || "/";
-        link.textContent = returnLink ? .textContent || "Return to title";
+        link.href = returnLink ?.href || "/";
+        link.textContent = returnLink ?.textContent || "Return to title";
         element("load-retry").hidden = false;
         actions.hidden = true;
         bar.hidden = false;
@@ -280,11 +280,11 @@ function mountLoadingScreen() {
         if (!entry) return;
         const block = element("load-brief");
         screen.dataset.brief = key;
-        screen.style.setProperty("--poster", "url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/cards/" + (key === "village" ? clashPoster(detail2 ? .map) : entry.art) + ".webp')");
+        screen.style.setProperty("--poster", "url('https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/arenas/cards/" + (key === "village" ? clashPoster(detail2 ?.map) : entry.art) + ".webp')");
         block.hidden = false;
         block.querySelector("b").textContent = solo ? "Hit the practice targets before time runs out." : entry.goal;
         block.querySelector("p").textContent = solo ? "Explore the arena and look for the marked targets. Switch views with " + shortcut("camera") + "." : entry.detail.replace("the interaction key", shortcut("arenaDoor")).replace("the handbrake", matchMedia("(pointer:coarse)").matches ? "Handbrake" : shortcut("handbrake") + " for the handbrake");
-        if (detail2 ? .actor) element("load-mode").textContent = "Quick Match  /  " + detail2.actor + "  /  " + (key === "village" && mapNames[detail2.map] || entry.tag)
+        if (detail2 ?.actor) element("load-mode").textContent = "Quick Match  /  " + detail2.actor + "  /  " + (key === "village" && mapNames[detail2.map] || entry.tag)
     }
 
     function waiting(q) {
@@ -299,7 +299,7 @@ function mountLoadingScreen() {
 
     function standings(board, id) {
         const el = element("load-ranks");
-        if (!board ? .rows ? .length) return;
+        if (!board ?.rows ?.length) return;
         el.hidden = false;
         let rank = 0;
         el.replaceChildren(...board.rows.map((p, i) => {
@@ -384,7 +384,7 @@ function circuitControls(viewport, pad, state, send) {
         aimRound = "";
     const live = () => {
         const s = state();
-        return s ? .kind === "round" && !s.quick ? .waiting && !s.quick ? .reveal && s.circuit.bodies[s.me ? .id] && !s.circuit.bodies[s.me.id].done && !s.circuit.bodies[s.me.id].respawnAt && !document.querySelector("dialog[open],.dirt-race .race-card:not([hidden]),.village-round .race-card:not([hidden])")
+        return s ?.kind === "round" && !s.quick ?.waiting && !s.quick ?.reveal && s.circuit.bodies[s.me ?.id] && !s.circuit.bodies[s.me.id].done && !s.circuit.bodies[s.me.id].respawnAt && !document.querySelector("dialog[open],.dirt-race .race-card:not([hidden]),.village-round .race-card:not([hidden])")
     };
 
     function move(force = false) {
@@ -392,7 +392,7 @@ function circuitControls(viewport, pad, state, send) {
         if (!live() || !force && now - lastAt < (state().circuit.key === "village" || state().circuit.showdown ? 35 : 65)) return;
         const s = state(),
             k = s.circuit.key;
-        const token = s.epoch + "/" + s.serial + "/" + (s.circuit.capture ? .round ? ? 0);
+        const token = s.epoch + "/" + s.serial + "/" + (s.circuit.capture ?.round ?? 0);
         if (k === "seek" && aimRound !== token) {
             crouched = false;
             aimRound = token
@@ -421,8 +421,8 @@ function circuitControls(viewport, pad, state, send) {
             x: wx / l,
             z: wz / l
         };
-        if (k === "village") arenaLook.aimNow ? .();
-        const aim = k === "village" ? arenaLook.aim ? ? lastAim : arenaLook.pointer && arenaLook.aim ? arenaLook.aim : lastAim,
+        if (k === "village") arenaLook.aimNow ?.();
+        const aim = k === "village" ? arenaLook.aim ?? lastAim : arenaLook.pointer && arenaLook.aim ? arenaLook.aim : lastAim,
             cmd = {
                 cmd: "move",
                 x: +(wx / l).toFixed(3),
@@ -453,11 +453,11 @@ function circuitControls(viewport, pad, state, send) {
         }
         if (driver) cmd.handbrake = touch.handbrake || !!down("handbrake");
         if (k === "village") {
-            cmd.ay = +(aim.y ? ? 0).toFixed(4);
+            cmd.ay = +(aim.y ?? 0).toFixed(4);
             cmd.crouch = crouched;
             cmd.use = !arenaLook.panel && (touch.use || !!down("pistolFire"))
         }
-        if (s.circuit.knockout ? .edition >= 4) cmd.grab = Boolean(down("grab") || touch.grab);
+        if (s.circuit.knockout ?.edition >= 4) cmd.grab = Boolean(down("grab") || touch.grab);
         const signature = JSON.stringify(cmd);
         if (!force && signature === lastSent && now - lastAt < 225) return;
         send(cmd);
@@ -473,7 +473,7 @@ function circuitControls(viewport, pad, state, send) {
                 b = v.bodies[s.me.id],
                 now = performance.now(),
                 p = arenaLook.mazeShot;
-            if (!b.ammo || s.now < v.go || v.time - b.shotAt < .42 || p ? .go === v.go && now - p.at < 420) return;
+            if (!b.ammo || s.now < v.go || v.time - b.shotAt < .42 || p ?.go === v.go && now - p.at < 420) return;
             arenaLook.mazeShot = {
                 go: v.go,
                 at: now,
@@ -527,7 +527,7 @@ function circuitControls(viewport, pad, state, send) {
     }
 
     function cancelHold() {
-        if (press ? .started) send({
+        if (press ?.started) send({
             cmd: "releaseCapture"
         });
         press = null
@@ -546,7 +546,7 @@ function circuitControls(viewport, pad, state, send) {
         if (live()) move(true)
     }
     window.addEventListener("keydown", e => {
-        if (!live() || reservedChord(e) || e.target.closest ? .("input, select, textarea, [contenteditable=true]") || e.target.closest ? .("button,a[href],summary") && ["Space", "Enter"].includes(e.code)) return;
+        if (!live() || reservedChord(e) || e.target.closest ?.("input, select, textarea, [contenteditable=true]") || e.target.closest ?.("button,a[href],summary") && ["Space", "Enter"].includes(e.code)) return;
         const k = state().circuit.key;
         const id = (k === "stones" ? ["left", "right", "jump", "camera", "interact"] : state().circuit.showdown ? ["forward", "back", "left", "right", "run", "jump", "camera", "pistolFire", "interact"] : k === "lava" ? ["forward", "back", "left", "right", "run", "jump", "camera", "interact"] : k === "hatking" ? ["forward", "back", "left", "right", "run", "jump", "crouch", "camera"] : k === "seek" ? ["forward", "back", "left", "right", "run", "crouch", "pistolFire", "seekVision"] : k === "bombtag" ? ["forward", "back", "left", "right", "run", "jump", "crouch", "camera", "interact"] : k === "nazar" ? ["forward", "back", "left", "right"] : k === "village" ? ["forward", "back", "left", "right", "crouch", "pistolFire", "reload", "jump", "arenaDoor", "capture", "camera"] : k === "mitti" ? ["accelerate", "reverse", "steerLeft", "steerRight", "camera", "brake", "handbrake"] : ["forward", "back", "left", "right", "arenaUse", "dive", "jump", "grab", "fire", "signature"]).find(id2 => matchesKey(id2, e.code));
         if (!id || arenaLook.panel && ["pistolFire", "jump", "reload", "crouch"].includes(id)) return;
@@ -597,7 +597,7 @@ function circuitControls(viewport, pad, state, send) {
             return
         }
         if (id === "grab") {
-            action(state().circuit.knockout ? .edition >= 4 ? "grab" : "rope");
+            action(state().circuit.knockout ?.edition >= 4 ? "grab" : "rope");
             return
         }
         if (["jump", "fire", "signature"].includes(id) || id === "dive" && k === "summit") action(id);
@@ -606,7 +606,7 @@ function circuitControls(viewport, pad, state, send) {
     window.addEventListener("keyup", e => {
         if (!held.delete(e.code)) return;
         holdCapture(false, e.code);
-        if (matchesKey("grab", e.code) && !keyHeld(held, "grab") && state() ? .circuit.knockout ? .edition >= 4) action("releaseGrab");
+        if (matchesKey("grab", e.code) && !keyHeld(held, "grab") && state() ?.circuit.knockout ?.edition >= 4) action("releaseGrab");
         else move(true)
     });
     window.addEventListener("bindings-change", clear);
@@ -617,11 +617,11 @@ function circuitControls(viewport, pad, state, send) {
     });
 
     function changeView() {
-        if (state() ? .circuit.showdown || state() ? .circuit.tag || state() ? .circuit.crown || state() ? .circuit.lava) {
+        if (state() ?.circuit.showdown || state() ?.circuit.tag || state() ?.circuit.crown || state() ?.circuit.lava) {
             tagCamera.camera = tagCamera.camera === "first" ? "third" : "first";
             return
         }
-        if (state() ? .circuit.key !== "village") {
+        if (state() ?.circuit.key !== "village") {
             switchCamera();
             return
         }
@@ -645,11 +645,11 @@ function circuitControls(viewport, pad, state, send) {
 
     function freeLookEnabled() {
         const s = state();
-        return (s ? .circuit.showdown || s ? .circuit.key === "seek" || s ? .circuit.key === "nazar" || s ? .circuit.key === "bombtag" || s ? .circuit.key === "hatking" || s ? .circuit.key === "lava") && s.kind === "round" && !s.quick ? .waiting && !s.quick ? .reveal && !document.hidden && !document.querySelector("dialog[open]")
+        return (s ?.circuit.showdown || s ?.circuit.key === "seek" || s ?.circuit.key === "nazar" || s ?.circuit.key === "bombtag" || s ?.circuit.key === "hatking" || s ?.circuit.key === "lava") && s.kind === "round" && !s.quick ?.waiting && !s.quick ?.reveal && !document.hidden && !document.querySelector("dialog[open]")
     }
 
     function look(dx, dy) {
-        if (state() ? .circuit.key !== "nazar") {
+        if (state() ?.circuit.key !== "nazar") {
             villageLook(dx, dy);
             return
         }
@@ -677,7 +677,7 @@ function circuitControls(viewport, pad, state, send) {
 
     function edgeLook(now) {
         edgeFrame = 0;
-        if (!lastPointer ? .edge || document.pointerLockElement || arenaLook.panel || document.hidden) return;
+        if (!lastPointer ?.edge || document.pointerLockElement || arenaLook.panel || document.hidden) return;
         const nazar = freeLookEnabled();
         if (!nazar && (!live() || state().circuit.key !== "village")) return;
         look(lastPointer.edge * Math.min(45, now - edgeTime) * (nazar ? .63 : 1.26), 0);
@@ -686,11 +686,11 @@ function circuitControls(viewport, pad, state, send) {
     }
     document.addEventListener("mousemove", e => {
         if (document.pointerLockElement !== viewport) return;
-        if (freeLookEnabled() || state() ? .circuit.key === "village" && live()) look(e.movementX, e.movementY)
+        if (freeLookEnabled() || state() ?.circuit.key === "village" && live()) look(e.movementX, e.movementY)
     });
 
     function releaseMouse(e) {
-        if (state() ? .circuit.key !== "village") return;
+        if (state() ?.circuit.key !== "village") return;
         if (!e || e.button === 2) arenaLook.zoom = false;
         if ((!e || e.button === 0) && touch.use) {
             touch.use = false;
@@ -699,17 +699,17 @@ function circuitControls(viewport, pad, state, send) {
     }
     document.addEventListener("pointerlockchange", () => {
         lastPointer = null;
-        const playableLook = () => freeLookEnabled() || state() ? .circuit.key === "village" && state() ? .kind === "round" && !document.querySelector("dialog[open]");
+        const playableLook = () => freeLookEnabled() || state() ?.circuit.key === "village" && state() ?.kind === "round" && !document.querySelector("dialog[open]");
         const lost = lookCaptured && !document.pointerLockElement;
         lookCaptured = document.pointerLockElement === viewport && playableLook();
         if (!document.pointerLockElement) releaseMouse();
         if (lost && playableLook() && !document.hidden && document.hasFocus()) document.dispatchEvent(new Event("race-menu-toggle"))
     });
     window.addEventListener("mouseup", e => {
-        if (!e.sourceCapabilities ? .firesTouchEvents) releaseMouse(e)
+        if (!e.sourceCapabilities ?.firesTouchEvents) releaseMouse(e)
     });
     viewport.addEventListener("mousedown", e => {
-        if (e.sourceCapabilities ? .firesTouchEvents || !live() || arenaLook.panel || state().circuit.key !== "village") return;
+        if (e.sourceCapabilities ?.firesTouchEvents || !live() || arenaLook.panel || state().circuit.key !== "village") return;
         if (e.button !== 0 && e.button !== 2) return;
         lockLook();
         if (e.button === 2) {
@@ -730,7 +730,7 @@ function circuitControls(viewport, pad, state, send) {
         }
     };
     viewport.addEventListener("contextmenu", e => {
-        if (state() ? .mode === "circuit") e.preventDefault()
+        if (state() ?.mode === "circuit") e.preventDefault()
     });
     viewport.addEventListener("pointerdown", e => {
         if (e.pointerType === "touch" && orbit !== null) return;
@@ -764,7 +764,7 @@ function circuitControls(viewport, pad, state, send) {
             viewport.setPointerCapture(e.pointerId)
         } else if (e.button === 0) {
             pointer(e);
-            arenaLook.aimNow ? .(arenaLook.pointer);
+            arenaLook.aimNow ?.(arenaLook.pointer);
             const k = state().circuit.key;
             if (["paint", "vault", "summit", "village"].includes(k)) action("fire")
         }
@@ -781,7 +781,7 @@ function circuitControls(viewport, pad, state, send) {
                 return
             }
             if (document.pointerLockElement === viewport) return;
-            if (orbit ? .id === e.pointerId) {
+            if (orbit ?.id === e.pointerId) {
                 look(e.clientX - orbit.x, e.clientY - orbit.y);
                 orbit.x = e.clientX;
                 orbit.y = e.clientY;
@@ -803,7 +803,7 @@ function circuitControls(viewport, pad, state, send) {
             }
             return
         }
-        if (orbit ? .id === e.pointerId) {
+        if (orbit ?.id === e.pointerId) {
             const dx = e.clientX - orbit.x,
                 dy = e.clientY - orbit.y;
             arenaLook.angle -= dx * .006;
@@ -816,7 +816,7 @@ function circuitControls(viewport, pad, state, send) {
         if (e.pointerType === "mouse") pointer(e)
     });
     const release = e => {
-        if (orbit ? .id === e.pointerId) orbit = null
+        if (orbit ?.id === e.pointerId) orbit = null
     };
     viewport.addEventListener("pointerup", release);
     viewport.addEventListener("pointercancel", release);
@@ -938,7 +938,7 @@ function wheelMotion(count) {
     }
 }
 var people = new Map(cast.map(p => [p.id, p]));
-var label = id => people.get(id) ? .name ? ? "Waiting";
+var label = id => people.get(id) ?.name ?? "Waiting";
 var set = (el, value) => {
     if (el.textContent !== value) el.textContent = value
 };
@@ -1029,45 +1029,45 @@ function mountCapture(hud, controls) {
     let lastEvent = "",
         lastRound = "";
     return s => {
-        const v = s ? .circuit,
-            c = v ? .capture;
+        const v = s ?.circuit,
+            c = v ?.capture;
         root.hidden = !c || s.kind !== "round" || !!arenaLook.panel;
         hud.classList.toggle("capture-mode", !!c);
         if (root.hidden) return;
         const t = v.time,
-            id = s.me ? .id,
+            id = s.me ?.id,
             me = v.bodies[id],
-            team = me ? .team ? ? v.bodies[arenaLook.follow] ? .team ? ? 0;
+            team = me ?.team ?? v.bodies[arenaLook.follow] ?.team ?? 0;
         const target = c.targets[c.attack],
             rival = v.bodies[target],
             attacking = c.attack === team,
             zone = c.zones[team];
         const defending = !!me && target === id,
             home = me && inZone(me, zone),
-            returning = me ? .captive;
+            returning = me ?.captive;
         const lock = c.resume > t || s.now < v.go;
         const token = s.epoch + "/" + s.serial + "/" + c.round;
         root.style.setProperty("--team", colors[team]);
         set(role, me ? (team ? "B  /  BLUE" : "A  /  RED") + (attacking ? "    \u2022    ATTACK" : "    \u2022    DEFEND") : "SPECTATING");
-        set(round, (mapNames[v.map] ? ? "Gully Clash").toUpperCase() + "   \xB7   " + (c.resume > t ? "START IN " + Math.ceil(c.resume - t) : "ROUND " + c.round + " / " + maxTurns));
-        if (img.dataset.actor !== (target ? ? "")) {
-            img.dataset.actor = target ? ? "";
+        set(round, (mapNames[v.map] ?? "Gully Clash").toUpperCase() + "   \xB7   " + (c.resume > t ? "START IN " + Math.ceil(c.resume - t) : "ROUND " + c.round + " / " + maxTurns));
+        if (img.dataset.actor !== (target ?? "")) {
+            img.dataset.actor = target ?? "";
             img.hidden = !target;
             if (target) img.src = people.get(target).portrait;
             else img.removeAttribute("src")
         }
-        set(tag, !attacking ? defending ? "YOU\u2019RE MARKED" : rival ? .carrier ? "RESCUE" : "PROTECT" : returning ? "CARRYING" : rival ? .carrier ? "ESCORT" : "CAPTURE");
+        set(tag, !attacking ? defending ? "YOU\u2019RE MARKED" : rival ?.carrier ? "RESCUE" : "PROTECT" : returning ? "CARRYING" : rival ?.carrier ? "ESCORT" : "CAPTURE");
         set(who, label(target));
         const dist = me ? Math.round(Math.hypot(me.x - zone.x, me.z - zone.z)) : 0;
         const soloDefense = defending && !Object.entries(v.bodies).some(([other, b]) => other !== id && b.team === team && !b.away);
         const level = v.map === "bank" ? (zone.y > 2 ? "Upper" : "Ground") + " floor" : "Home";
-        const task = !rival ? "Waiting for opponent" : me ? .carrier ? soloDefense ? "Hang on until escape" : "Teammates can free you" : returning ? home ? "Hold to deliver" : level + " \xB7 " + dist + " m" : !attacking ? defending ? me.stun > t ? soloDefense ? "Waiting to respawn" : "Teammates can revive you" : "Stay out of reach" : rival.carrier ? "Stop the carrier" : rival.stun > t ? "Get close to rescue" : "Keep them safe" : rival.carrier ? "Protect your carrier" : rival.stun > t ? "Down \xB7 get close" : "Down the target, then lift";
+        const task = !rival ? "Waiting for opponent" : me ?.carrier ? soloDefense ? "Hang on until escape" : "Teammates can free you" : returning ? home ? "Hold to deliver" : level + " \xB7 " + dist + " m" : !attacking ? defending ? me.stun > t ? soloDefense ? "Waiting to respawn" : "Teammates can revive you" : "Stay out of reach" : rival.carrier ? "Stop the carrier" : rival.stun > t ? "Get close to rescue" : "Keep them safe" : rival.carrier ? "Protect your carrier" : rival.stun > t ? "Down \xB7 get close" : "Down the target, then lift";
         set(tip, task);
-        const stun = me ? .stun > t,
-            held = me ? .carrier,
+        const stun = me ?.stun > t,
+            held = me ?.carrier,
             down = stun || held,
             carrier = v.bodies[held];
-        const remaining = Math.max(0, (held ? carrier ? .escapeAt : returning ? me.escapeAt : me ? .stun) - t);
+        const remaining = Math.max(0, (held ? carrier ?.escapeAt : returning ? me.escapeAt : me ?.stun) - t);
         const time = held || returning ? carrySeconds(v.map) : stunTime;
         bar.style.transform = "scaleX(" + (down || returning ? Math.min(1, remaining / time) : 1) + ")";
         const option = lock ? null : captureAction(c, v.bodies, id, t, v.map, v.doors);
@@ -1083,9 +1083,9 @@ function mountCapture(hud, controls) {
             }[option.kind]);
             action.classList.toggle("inside", option.kind === "deliver")
         }
-        set(status, held ? "Captured  \xB7  Free in " + Math.ceil(remaining) + "s" : stun ? "Down  \xB7  Respawn in " + remaining.toFixed(1) + "s" : me ? .dropAt ? "Dropping\u2026" : returning && !home ? "Return to " + teamNames[team] + "  \xB7  " + Math.ceil(remaining) + "s" : attacking && !option && rival ? .stun > t ? "Move closer to pick up" : "");
+        set(status, held ? "Captured  \xB7  Free in " + Math.ceil(remaining) + "s" : stun ? "Down  \xB7  Respawn in " + remaining.toFixed(1) + "s" : me ?.dropAt ? "Dropping\u2026" : returning && !home ? "Return to " + teamNames[team] + "  \xB7  " + Math.ceil(remaining) + "s" : attacking && !option && rival ?.stun > t ? "Move closer to pick up" : "");
         const e = c.event,
-            eventKey = token + "/" + (e ? .seq ? ? 0);
+            eventKey = token + "/" + (e ?.seq ?? 0);
         if (lastEvent !== eventKey) {
             lastEvent = eventKey;
             notice.hidden = true;
@@ -1209,7 +1209,7 @@ function plan(map, level) {
 }
 
 function drawVillageMap(v, focus, pose, angle, now) {
-    if (now - previous < 40 || !pose || !radar ? .isConnected) return;
+    if (now - previous < 40 || !pose || !radar ?.isConnected) return;
     previous = now;
     const bank = v.map === "bank",
         level = pose.y >= 2.1 ? 1 : 0;
@@ -1259,9 +1259,9 @@ function drawVillageMap(v, focus, pose, angle, now) {
         c.lineWidth = 2;
         c.stroke()
     };
-    for (const m of v.practiceMarks ? ? [])
+    for (const m of v.practiceMarks ?? [])
         if (m.backAt <= v.time && (!bank || Number(m.y > 3) === level)) dot(m.x, m.z, large ? 7 : 4, "#f4c482");
-    const team = v.bodies[focus] ? .team;
+    const team = v.bodies[focus] ?.team;
     for (const [id, b] of Object.entries(v.bodies))
         if (id !== focus && !b.away && b.team === team && !b.respawnAt && (!bank || Number(b.y >= 2.1) === level)) dot(b.x, b.z, large ? 8 : 5, "#8cddd7");
     c.save();
@@ -1350,14 +1350,14 @@ function mountVillageHud(root, controls, name) {
 
     function highlight(i) {
         choice = i;
-        const slot = state ? .circuit.bodies[state.me ? .id] ? .slot ? ? 0;
+        const slot = state ?.circuit.bodies[state.me ?.id] ?.slot ?? 0;
         for (let j = 0; j < 3; j++) {
             sectors[j].classList.toggle("lit", i === j);
             buttons[j].classList.toggle("lit", i === j);
             sectors[j].classList.toggle("current", j === slot);
             buttons[j].setAttribute("aria-pressed", String(j === slot));
             const b = state.circuit.bodies[state.me.id],
-                remaining = j === slot ? b.ammo : b.reserve ? .[j] ? ? kits[j].capacity;
+                remaining = j === slot ? b.ammo : b.reserve ?.[j] ?? kits[j].capacity;
             buttons[j].querySelector("span").textContent = remaining + " / " + kits[j].capacity
         }
         const selected = i < 0 ? slot : i;
@@ -1406,7 +1406,7 @@ function mountVillageHud(root, controls, name) {
                 team = b.team;
                 row(v.capture ? teamNames[team] + "  \xB7  " + v.teamScores[team] : v.practiceMarks ? "Solo practice" : team ? "Amber" : "Blue", v.capture ? "Caps" : v.practiceMarks ? "Hits" : "Score", v.capture ? "Saves" : "Falls", "v-team t" + team, "KOs")
             }
-            row(name(id2) + (id2 === state.me ? .id ? "  \xB7  You" : v.capture && state.roster ? .some(p => p.id === id2 && p.bot) ? "  \xB7  AI" : ""), b.score, v.capture ? b.rescues : b.falls, id2 === state.me ? .id ? "me" : "", b.eliminations ? ? 0)
+            row(name(id2) + (id2 === state.me ?.id ? "  \xB7  You" : v.capture && state.roster ?.some(p => p.id === id2 && p.bot) ? "  \xB7  AI" : ""), b.score, v.capture ? b.rescues : b.falls, id2 === state.me ?.id ? "me" : "", b.eliminations ?? 0)
         }
     }
 
@@ -1416,7 +1416,7 @@ function mountVillageHud(root, controls, name) {
         close();
         if (current === mode) return;
         const v = state.circuit;
-        if (mode === "wheel" && (!v.bodies[state.me ? .id] || v.bodies[state.me.id].respawnAt || v.capture && busy(v.bodies[state.me.id], v.time))) return;
+        if (mode === "wheel" && (!v.bodies[state.me ?.id] || v.bodies[state.me.id].respawnAt || v.capture && busy(v.bodies[state.me.id], v.time))) return;
         controls.cancelHold();
         arenaLook.panel = mode;
         pane.hidden = false;
@@ -1454,7 +1454,7 @@ function mountVillageHud(root, controls, name) {
         if (e.target === pane || e.target === atlas || e.target.closest(".v-center")) close()
     };
     window.addEventListener("keydown", e => {
-        if (hud.hidden || reservedChord(e) || document.querySelector("dialog[open]") || e.target.closest ? .("input,select,textarea,[contenteditable=true]")) return;
+        if (hud.hidden || reservedChord(e) || document.querySelector("dialog[open]") || e.target.closest ?.("input,select,textarea,[contenteditable=true]")) return;
         const mode = e.code === "Tab" ? "scores" : matchesKey("arenaMap", e.code) ? "map" : matchesKey("kitWheel", e.code) ? "wheel" : "";
         if (!mode) return;
         e.preventDefault();
@@ -1532,8 +1532,8 @@ function mountVillageHud(root, controls, name) {
 
     function update(s) {
         state = s;
-        const v = s ? .circuit;
-        hud.hidden = v ? .key !== "village" || s.kind !== "round";
+        const v = s ?.circuit;
+        hud.hidden = v ?.key !== "village" || s.kind !== "round";
         capture(s);
         if (hud.hidden) {
             close();
@@ -1549,42 +1549,42 @@ function mountVillageHud(root, controls, name) {
                     subtree: true
                 })) fx.cancel()
         }
-        const b = v.bodies[s.me ? .id],
+        const b = v.bodies[s.me ?.id],
             solo = !!v.practiceMarks,
             t = v.time;
         const door = v.doors && s.now >= v.go ? nearbyDoor(b, v.doors, t) : null;
-        doorHint.hidden = !door || !!arenaLook.panel || !!(b ? .respawnAt || b ? .carrier || b ? .stun > t || b ? .dropAt);
+        doorHint.hidden = !door || !!arenaLook.panel || !!(b ?.respawnAt || b ?.carrier || b ?.stun > t || b ?.dropAt);
         if (door) {
             const clear = !!doorMotion(door, b, v.doors, v.bodies);
             doorHint.disabled = !clear;
             doorHint.firstElementChild.textContent = shortcut("arenaDoor");
-            doorHint.lastElementChild.textContent = clear ? v.doors ? .[door.group] ? .to ? "Close door" : "Open door" : "Clear the doorway"
+            doorHint.lastElementChild.textContent = clear ? v.doors ?.[door.group] ?.to ? "Close door" : "Open door" : "Clear the doorway"
         }
         if (arenaLook.panel === "scores") rows();
         if (arenaLook.panel === "wheel" && (!b || b.respawnAt || v.capture && busy(b, t))) close();
         blue.textContent = solo ? "Solo" : v.teamScores[0];
-        amber.textContent = solo ? String(b ? .score ? ? 0) : v.teamScores[1];
+        amber.textContent = solo ? String(b ?.score ?? 0) : v.teamScores[1];
         blue.setAttribute("aria-label", solo ? "Solo practice" : (v.capture ? "Red team " : "Blue team ") + v.teamScores[0]);
         amber.setAttribute("aria-label", solo ? "Targets hit" : (v.capture ? "Blue team " : "Amber team ") + v.teamScores[1]);
         hud.classList.toggle("range", solo);
-        blue.classList.toggle("your-team", !solo && b ? .team === 0);
-        amber.classList.toggle("your-team", !solo && b ? .team === 1);
+        blue.classList.toggle("your-team", !solo && b ?.team === 0);
+        amber.classList.toggle("your-team", !solo && b ?.team === 1);
         const left = Math.max(0, Math.ceil(v.capture ? v.capture.deadline - Math.max(v.time, v.capture.resume) : (s.until - Math.max(s.now, v.go)) / 1e3));
         clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-        const down = (b ? .respawnAt ? ? 0) > t,
-            reloading = (b ? .reloadAt ? ? 0) > t,
-            kit = kits[b ? .slot ? ? 0];
+        const down = (b ?.respawnAt ?? 0) > t,
+            reloading = (b ?.reloadAt ?? 0) > t,
+            kit = kits[b ?.slot ?? 0];
         status.textContent = down ? "Eliminated  \xB7  Respawn in " + Math.ceil(b.respawnAt - t) + "s" : reloading ? "Reloading" : "";
         const blocked = !!(b && v.capture && (busy(b, t) || v.capture.resume > t));
         el(".village-ammo").hidden = !b || blocked;
         el(".v-vitals").hidden = !b;
         type.textContent = b ? shortcut("kitWheel") + "   /   " + kit.name.toUpperCase() : "";
         ammo.textContent = b ? String(b.ammo).padStart(2, "0") + " / " + kit.capacity : "";
-        el(".v-vitals b").textContent = b ? .hp ? ? 0;
+        el(".v-vitals b").textContent = b ?.hp ?? 0;
         el(".v-vitals small").textContent = shortcut("arenaMap") + "  MAP";
         life.hidden = !b;
-        life.setAttribute("aria-valuenow", b ? .hp ? ? 0);
-        fill.style.width = (b ? .hp ? ? 0) + "%";
+        life.setAttribute("aria-valuenow", b ?.hp ?? 0);
+        fill.style.width = (b ?.hp ?? 0) + "%";
         const scope = !!(b && b.slot === 2 && arenaLook.zoom && !reloading && !down && !blocked && !arenaLook.panel && s.now >= v.go);
         el(".clash-scope").hidden = !scope;
         sight.classList.toggle("scoped", scope);

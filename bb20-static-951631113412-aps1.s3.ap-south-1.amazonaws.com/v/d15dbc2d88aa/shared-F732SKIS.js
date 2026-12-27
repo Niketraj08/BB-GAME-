@@ -192,7 +192,7 @@ function quickMenu({
                 if (!pool.includes(tile.dataset.key)) tile.remove()
         });
         const input = el("qm-name");
-        input.value = account() ? .name ? ? deviceStore.getItem("bb20-name") ? ? "";
+        input.value = account() ?.name ?? deviceStore.getItem("bb20-name") ?? "";
         input.readOnly = !!account();
         const issue = el("qm-name-error");
         input.oninput = () => {
@@ -283,7 +283,7 @@ function quickMenu({
             list.append(b)
         }
         list.onkeydown = e => {
-            if (e.key === "Enter" && selected ? .id === e.target.dataset.id) {
+            if (e.key === "Enter" && selected ?.id === e.target.dataset.id) {
                 e.preventDefault();
                 if (!e.repeat) el("qm-lock").click();
                 return
@@ -356,29 +356,29 @@ function quickMenu({
         }
         el("qm-portrait").hidden = !selected;
         if (selected && el("qm-portrait").getAttribute("src") !== quickPortrait(selected)) el("qm-portrait").src = quickPortrait(selected);
-        el("qm-selected").textContent = selected ? .name ? ? "Pick a contestant";
-        el("qm-role").textContent = selected ? .role ? ? "Available picks";
+        el("qm-selected").textContent = selected ?.name ?? "Pick a contestant";
+        el("qm-role").textContent = selected ?.role ?? "Available picks";
         for (const b of list.children) {
             const id = b.dataset.id,
                 claimed = taken.has(id);
             b.disabled = mine.locked || claimed;
             b.classList.toggle("claimed", claimed);
-            b.setAttribute("aria-pressed", String(selected ? .id === id));
+            b.setAttribute("aria-pressed", String(selected ?.id === id));
             b.setAttribute("aria-label", byId.get(id).name + (claimed ? " \xB7 Taken" : ""))
         }
         el("qm-lock").disabled = mine.locked || !selected || pending || performance.now() >= deadline;
         el("qm-lock").textContent = mine.locked ? "\u2713 Locked in" : pending ? "Locking in\u2026" : selected ? "Lock in " + selected.name : "Lock in";
-        el("qm-hint").textContent = mine.locked ? "Waiting for the other players\u2026" : message ? ? "At zero, an available contestant is assigned automatically."
+        el("qm-hint").textContent = mine.locked ? "Waiting for the other players\u2026" : message ?? "At zero, an available contestant is assigned automatically."
     }
 
     function updateLobby(m) {
-        const fresh = lobby ? .id !== m.id;
+        const fresh = lobby ?.id !== m.id;
         lobby = m;
         deadline = performance.now() + m.remaining;
         if (fresh) {
             beginLobby();
             const saved = deviceStore.getItem("bb20-quick-actor");
-            selected = byId.get(saved) ? ? byId.get("scout")
+            selected = byId.get(saved) ?? byId.get("scout")
         }
         countdown();
         drawChoice();
@@ -393,7 +393,7 @@ function quickMenu({
             li.querySelector("small").textContent = person ? person.name + (p.locked ? " \xB7 Locked" : " \xB7 Preview") : "Choosing\u2026";
             li.lastElementChild.textContent = p.locked ? "\u2713" : ""
         });
-        if (fresh) el("qm-cast").querySelector("[aria-pressed=true]") ? .focus({
+        if (fresh) el("qm-cast").querySelector("[aria-pressed=true]") ?.focus({
             preventScroll: true
         });
         else if (!selected && !pending) el("qm-hint").textContent = "That contestant was locked. Pick another."
@@ -406,7 +406,7 @@ function quickMenu({
             return
         }
         if (m.t === "pickDenied") {
-            if (lobby ? .id === m.id) {
+            if (lobby ?.id === m.id) {
                 pending = false;
                 drawChoice(m.message)
             }
@@ -421,7 +421,7 @@ function quickMenu({
     }
 
     function finish(actor) {
-        if (actor && selected ? .id === actor) deviceStore.setItem("bb20-quick-actor", actor);
+        if (actor && selected ?.id === actor) deviceStore.setItem("bb20-quick-actor", actor);
         stopClock();
         lobby = null;
         selected = null;
@@ -472,7 +472,7 @@ function deal(s) {
     const choices = Object.keys(s.runs).filter(id => s.runs[id].team !== team && !s.runs[id].away);
     const pool = choices.length > 1 ? choices.filter(id => id !== c.last[team]) : choices;
     c.targets = [null, null];
-    c.targets[team] = pool[Math.floor(c.random() * pool.length)] ? ? null;
+    c.targets[team] = pool[Math.floor(c.random() * pool.length)] ?? null;
     if (c.targets[team]) c.last[team] = c.targets[team];
     c.deadline = c.resume + turnSeconds
 }
@@ -569,7 +569,7 @@ function landing(s, b, peer) {
 
 function release(s, carrier) {
     const b = s.runs[carrier],
-        id = b ? .captive,
+        id = b ?.captive,
         peer = s.runs[id];
     if (!id) return;
     b.captive = null;
@@ -578,7 +578,7 @@ function release(s, carrier) {
     peer.hold = null;
     peer.carrier = null;
     peer.dropAt = peer.escapeAt = peer.liftAt = 0;
-    Object.assign(peer, landing(s, b, peer) ? ? {
+    Object.assign(peer, landing(s, b, peer) ?? {
         x: b.x,
         y: b.y,
         z: b.z,
@@ -597,7 +597,7 @@ function stunPlayer(s, by, id) {
     if (freed) {
         release(s, id);
         event(s, "rescue", by, freed);
-        s.runs[by].rescues = (s.runs[by].rescues ? ? 0) + 1
+        s.runs[by].rescues = (s.runs[by].rescues ?? 0) + 1
     }
     stop(b);
     b.lastHitAt = t;
@@ -617,7 +617,7 @@ function damageContestant(s, by, id, damage) {
     b.hp = Math.max(0, b.hp - damage);
     b.lastHitAt = t;
     if (b.hp) return;
-    r.eliminations = (r.eliminations ? ? 0) + 1;
+    r.eliminations = (r.eliminations ?? 0) + 1;
     stunPlayer(s, by, id);
     b.reloadAt = 0;
     b.queuedTap = null;
@@ -660,7 +660,7 @@ function captureAction(c, bodies, id, t, map, doors) {
     if (b.team !== c.attack) return null;
     const target = c.targets[b.team],
         peer = bodies[target];
-    if (peer ? .stun > t && !peer.carrier && !peer.airborne && peer.act !== "jump" && nearby(b, peer, map, doors, t)) return {
+    if (peer ?.stun > t && !peer.carrier && !peer.airborne && peer.act !== "jump" && nearby(b, peer, map, doors, t)) return {
         kind: "lift",
         id: target
     };
@@ -684,7 +684,7 @@ function advanceHolds(s) {
         const hold = b.hold;
         if (!hold) continue;
         const what = captureAction(s.capture, s.runs, id, s.roundTime, b.map, s.doors);
-        if (what ? .kind !== hold.kind || what.id !== hold.id) {
+        if (what ?.kind !== hold.kind || what.id !== hold.id) {
             b.hold = null;
             continue
         }
@@ -705,7 +705,7 @@ function useCapture(s, id) {
     if (action.kind === "rescue") {
         if (peer.carrier) release(s, peer.carrier);
         else recover(peer, t);
-        b.rescues = (b.rescues ? ? 0) + 1;
+        b.rescues = (b.rescues ?? 0) + 1;
         event(s, "rescue", id, action.id)
     } else if (action.kind === "lift") {
         stop(peer);
@@ -817,7 +817,7 @@ function captureAvailability(s, id, away) {
     if (side !== c.attack) return;
     if (away && c.targets[side] === id || !away && !c.targets[side]) {
         const options = Object.keys(s.runs).filter(key => s.runs[key].team === b.team && !s.runs[key].away);
-        c.targets[side] = options[Math.floor(c.random() * options.length)] ? ? null;
+        c.targets[side] = options[Math.floor(c.random() * options.length)] ?? null;
         if (c.targets[side]) c.last[side] = c.targets[side]
     }
 }
@@ -868,14 +868,14 @@ var kits = [{
 var magazineSize = kits[0].capacity;
 
 function switchKit(r, slot, t) {
-    if (r.respawnAt || !Number.isInteger(slot) || !kits[slot] || slot === r.slot || t < (r.swapAt ? ? 0)) return false;
+    if (r.respawnAt || !Number.isInteger(slot) || !kits[slot] || slot === r.slot || t < (r.swapAt ?? 0)) return false;
     r.queuedTap = null;
     r.reserve[r.slot] = r.ammo;
     r.slot = slot;
     r.ammo = r.reserve[slot];
     r.reloadAt = 0;
     r.swapAt = t + .18;
-    r.cool.fire = Math.max(r.cool.fire ? ? 0, r.swapAt);
+    r.cool.fire = Math.max(r.cool.fire ?? 0, r.swapAt);
     if (!r.ammo) reloadVillage(r, t);
     return true
 }
@@ -911,7 +911,7 @@ function traceVillage(start, direction, bodies, marks, owner, team, time, map, d
             victim = id
         }
     }
-    for (let i = 0; i < (marks ? .length ? ? 0); i++) {
+    for (let i = 0; i < (marks ?.length ?? 0); i++) {
         const m = marks[i];
         if (m.backAt > time) continue;
         const x = m.x - start.x,
@@ -1008,7 +1008,7 @@ function tickVillageLife(r, t) {
 }
 
 function tapVillage(s, id, r) {
-    const wait = (r.cool.fire ? ? 0) - s.roundTime;
+    const wait = (r.cool.fire ?? 0) - s.roundTime;
     if (wait > 0 && wait <= .060001 && !r.queuedTap && !r.reloadAt && !r.respawnAt && r.ammo > 0) {
         r.queuedTap = { ...r.input,
             expires: s.roundTime + .105
@@ -1027,12 +1027,12 @@ function shootVillage(s, id, r) {
     const t = s.roundTime,
         kit = kits[r.slot];
     if (s.capture && (s.capture.over || s.capture.resume > t || r.away || busy(r, t))) return false;
-    if (r.respawnAt || r.reloadAt || r.ammo < 1 || t < (r.cool.fire ? ? 0)) return false;
+    if (r.respawnAt || r.reloadAt || r.ammo < 1 || t < (r.cool.fire ?? 0)) return false;
     const {
         ax,
         az,
         ay = 0
-    } = r.queuedTap ? ? r.input;
+    } = r.queuedTap ?? r.input;
     r.queuedTap = null;
     const len = Math.hypot(ax, ay, az);
     if (len < .01) return false;
@@ -1075,7 +1075,7 @@ function shootVillage(s, id, r) {
     const floor = impacted ? {
         x: impacted.x,
         z: impacted.z,
-        y: impacted.ground ? ? impacted.y
+        y: impacted.ground ?? impacted.y
     } : null;
     s.traces.push({
         id: ++s.shotId,

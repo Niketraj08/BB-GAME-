@@ -70,7 +70,7 @@ function touchButtons(root, {
         if (!e.isTrusted || !enabled()) return;
         const button = e.target.closest(selector);
         const compatibility = !e.pointerType && e.detail && e.timeStamp - lastTap.get(button) < 500;
-        if (button && (e.pointerType === "touch" || e.sourceCapabilities ? .firesTouchEvents || compatibility)) {
+        if (button && (e.pointerType === "touch" || e.sourceCapabilities ?.firesTouchEvents || compatibility)) {
             e.preventDefault();
             e.stopImmediatePropagation()
         }
@@ -84,7 +84,7 @@ function touchButtons(root, {
     bind(document, "visibilitychange", () => {
         if (document.hidden) reset()
     });
-    signal ? .addEventListener("abort", reset, {
+    signal ?.addEventListener("abort", reset, {
         once: true
     });
     return reset

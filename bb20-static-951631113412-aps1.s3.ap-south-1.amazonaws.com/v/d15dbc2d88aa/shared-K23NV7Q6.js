@@ -26,7 +26,7 @@ function rememberEntry(seat, retried = false, now = Date.now()) {
 function recoverEntry(seat, now = Date.now()) {
     const hint = tabStore.json(entryKey, null);
     if (!hint) return null;
-    if (!seat ? .code || !seat.id || !seat.actor || hint.code !== seat.code || hint.actor !== seat.actor || hint.id !== seat.id || !Number.isFinite(hint.at) || now < hint.at || now - hint.at > 18e4) {
+    if (!seat ?.code || !seat.id || !seat.actor || hint.code !== seat.code || hint.actor !== seat.actor || hint.id !== seat.id || !Number.isFinite(hint.at) || now < hint.at || now - hint.at > 18e4) {
         forgetEntry();
         return null
     }
@@ -44,14 +44,14 @@ function prepareEntrance() {
         document.head.append(link)
     }
     if (!poster) {
-        const small = matchMedia("(max-width: 1100px)").matches || navigator.connection ? .saveData;
+        const small = matchMedia("(max-width: 1100px)").matches || navigator.connection ?.saveData;
         poster = new Image;
         poster.className = "dm-art";
         poster.alt = "";
         poster.decoding = "async";
         poster.draggable = false;
         poster.onerror = () => {
-            poster ? .remove();
+            poster ?.remove();
             poster = null
         };
         poster.src = "https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/deathmatch/345e8302d28eb29e/khooni-darinda" + (small ? "-small" : "") + ".webp"

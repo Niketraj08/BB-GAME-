@@ -52,7 +52,7 @@ function expand(str, wide = false) {
 }
 
 function bankGrid() {
-    return grid ? ? = {
+    return grid ??= {
         walk: expand(floors),
         stairs: expand(steps),
         low: expand(below, true),
@@ -120,10 +120,10 @@ var workshopDoors = [
     dz: 1.26,
     height: 2.54
 }));
-var panelsFor = states => states ? .layout === "house" ? workshopDoors : doors;
+var panelsFor = states => states ?.layout === "house" ? workshopDoors : doors;
 
 function hingeAngle(door, states, t) {
-    const state = states ? .[door.group];
+    const state = states ?.[door.group];
     if (!state) return 0;
     const u = Math.max(0, Math.min(1, (t - state.at) / duration));
     const phase = state.to ? Math.max(0, (u - .055) / .945) : u;
@@ -144,7 +144,7 @@ function panelDistance(d, x, z, angle) {
 
 function doorSolid(states, t, x, y, z, radius = .074) {
     for (const d of panelsFor(states)) {
-        if (y < d.y - .04 || y > d.y + (d.height ? ? 2.2) || Math.abs(x - d.x) > 1.55 || Math.abs(z - d.z) > 1.55) continue;
+        if (y < d.y - .04 || y > d.y + (d.height ?? 2.2) || Math.abs(x - d.x) > 1.55 || Math.abs(z - d.z) > 1.55) continue;
         if (panelDistance(d, x, z, hingeAngle(d, states, t)) < radius * radius) return true
     }
     return false
@@ -163,7 +163,7 @@ function nearbyDoor(b, states, t) {
     if (!b || b.respawnAt || b.act === "jump" || b.airborne) return null;
     let best = Infinity,
         pick = null;
-    const heading = b.yaw ? ? b.heading;
+    const heading = b.yaw ?? b.heading;
     for (const d of panelsFor(states)) {
         if (Math.abs(b.y - d.y) > .4 || d.group !== d.id) continue;
         const x = d.x + d.dx * (d.group === 57 || d.group === 58 || d.group === 61 ? 1 : .5),
@@ -176,12 +176,12 @@ function nearbyDoor(b, states, t) {
         best = score;
         pick = d
     }
-    const current = states ? .[pick ? .group];
+    const current = states ?.[pick ?.group];
     return current && t < current.at + duration ? null : pick
 }
 
 function doorMotion(d, r, states, players) {
-    const from = states[d.id] ? .to ? ? 0;
+    const from = states[d.id] ?.to ?? 0;
     const side = (r.x - d.x) * d.dz - (r.z - d.z) * d.dx > 0 ? -1 : 1;
     const to = from ? 0 : side * Math.PI * .51;
     for (const leaf of panelsFor(states))
@@ -216,7 +216,7 @@ function toggleDoor(s, r) {
 function doorBlocksMove(states, t, x, y, z) {
     if (doorSolid(states, t, x, y + .8, z, .276)) return true;
     for (const d of panelsFor(states)) {
-        const state = states ? .[d.group];
+        const state = states ?.[d.group];
         if (!state || t >= state.at + duration || Math.abs(y - d.y) > 1.9 || Math.abs(x - d.x) > 1.48 || Math.abs(z - d.z) > 1.48) continue;
         for (let i = 1; i <= 8; i++)
             if (panelDistance(d, x, z, hingeAngle(d, states, t + (state.at + duration - t) * i / 8)) < .276 ** 2) return true

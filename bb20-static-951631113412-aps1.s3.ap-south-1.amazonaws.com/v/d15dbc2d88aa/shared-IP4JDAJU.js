@@ -4,7 +4,7 @@ function browserStore(key) {
         getItem(name) {
             if (temporary.has(name)) return temporary.get(name);
             try {
-                return globalThis[key] ? .getItem(name) ? ? null
+                return globalThis[key] ?.getItem(name) ?? null
             } catch {
                 return null
             }
@@ -28,7 +28,7 @@ function browserStore(key) {
         },
         json(name, fallback) {
             try {
-                return JSON.parse(this.getItem(name)) ? ? fallback
+                return JSON.parse(this.getItem(name)) ?? fallback
             } catch {
                 this.removeItem(name);
                 return fallback

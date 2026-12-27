@@ -76,7 +76,7 @@ function editName(kind, value, save) {
 
 function editRoom(kind, value, socket) {
     editName(kind, value, name => new Promise((resolve, reject) => {
-        if (socket ? .readyState !== WebSocket.OPEN) return reject(Error("Reconnect to the room and try again."));
+        if (socket ?.readyState !== WebSocket.OPEN) return reject(Error("Reconnect to the room and try again."));
         const finish = error => {
             clearTimeout(timer);
             socket.removeEventListener("close", lost);
@@ -107,10 +107,10 @@ function observeActivity(category, maintenance = "/updating") {
         previous = "away",
         closed = false;
     const held = new Set;
-    const touch = window.matchMedia ? .("(pointer:coarse)") ? .matches === true;
+    const touch = window.matchMedia ?.("(pointer:coarse)") ?.matches === true;
     window.addEventListener("error", e => {
         if (e.target === window) reportFault("script", e.error);
-        else if (["SCRIPT", "IMG", "AUDIO", "VIDEO"].includes(e.target ? .tagName)) countSignal("error.asset")
+        else if (["SCRIPT", "IMG", "AUDIO", "VIDEO"].includes(e.target ?.tagName)) countSignal("error.asset")
     }, true);
     window.addEventListener("unhandledrejection", e => reportFault("promise", e.reason));
     document.addEventListener("webglcontextlost", () => countSignal("error.gpu"), true);
@@ -179,12 +179,12 @@ function observeActivity(category, maintenance = "/updating") {
 function playoutTime(p, now) {
     if (p.lastAudio != null) {
         const gap = now - p.lastAudio;
-        if (gap >= 0 && gap < .35) p.variation = .85 * (p.variation ? ? 0) + .15 * Math.abs(gap - .05)
+        if (gap >= 0 && gap < .35) p.variation = .85 * (p.variation ?? 0) + .15 * Math.abs(gap - .05)
     }
     p.lastAudio = now;
     if (p.next > now + .22) return null;
     if (p.next >= now + .002) return p.next;
-    return now + Math.min(.105, .045 + 2 * (p.variation ? ? 0))
+    return now + Math.min(.105, .045 + 2 * (p.variation ?? 0))
 }
 var HouseVoice = class {
     constructor(send, notice) {
@@ -216,7 +216,7 @@ var HouseVoice = class {
         try {
             await this.unlock();
             if (version !== this.inputVersion || !this.pressed) return;
-            if (!navigator.mediaDevices ? .getUserMedia) throw Error("Microphone needs HTTPS or localhost.");
+            if (!navigator.mediaDevices ?.getUserMedia) throw Error("Microphone needs HTTPS or localhost.");
             if (!this.acquire && !this.stream) {
                 const pending = this.setup(version).finally(() => {
                     if (this.acquire === pending) this.acquire = null
@@ -234,7 +234,7 @@ var HouseVoice = class {
                 t: "speak",
                 on: true
             });
-            this.onChange ? .(true)
+            this.onChange ?.(true)
         } catch (err) {
             if (version !== this.inputVersion) return;
             if (err.message === missingMic) countSignal("voice.missing");
@@ -261,7 +261,7 @@ var HouseVoice = class {
         };
         for (const peer of this.peers.values()) this.updateSender(peer);
         if (owner.audioWorklet) {
-            this.workletReady ? ? = owner.audioWorklet.addModule("/mic-worklet.js").catch(error => {
+            this.workletReady ??= owner.audioWorklet.addModule("/mic-worklet.js").catch(error => {
                 if (owner === this.context) this.workletReady = null;
                 throw error
             });
@@ -273,7 +273,7 @@ var HouseVoice = class {
             this.worklet.connect(this.context.destination);
             this.worklet.port.onmessage = e => {
                 if (!this.enabled) return;
-                const to = [...this.peers].filter(([, p]) => !p.ready && (p.reach ? ? 0) > .005).map(([id]) => id);
+                const to = [...this.peers].filter(([, p]) => !p.ready && (p.reach ?? 0) > .005).map(([id]) => id);
                 if (!to.length) return;
                 if (!this.relayUsed) {
                     countSignal("voice.relay");
@@ -293,10 +293,10 @@ var HouseVoice = class {
         this.inputVersion++;
         this.acquire = null;
         if (this.worklet) this.worklet.port.onmessage = null;
-        this.source ? .disconnect();
-        this.worklet ? .disconnect();
+        this.source ?.disconnect();
+        this.worklet ?.disconnect();
         this.source = this.worklet = null;
-        this.stream ? .getTracks().forEach(track => {
+        this.stream ?.getTracks().forEach(track => {
             track.onended = null;
             track.stop()
         });
@@ -308,15 +308,15 @@ var HouseVoice = class {
         if (this.enabled) transmitting(false);
         this.pressed = false;
         this.enabled = false;
-        this.stream ? .getTracks().forEach(t => t.enabled = false);
+        this.stream ?.getTracks().forEach(t => t.enabled = false);
         this.send({
             t: "speak",
             on: false
         });
-        this.onChange ? .(false)
+        this.onChange ?.(false)
     }
     roster(players, self) {
-        if (!players.find(p => p.id === self) ? .actor) return;
+        if (!players.find(p => p.id === self) ?.actor) return;
         const others = new Set(players.filter(p => p.id !== self && p.online && p.actor).map(p => p.id));
         for (const id of this.peers.keys())
             if (!others.has(id)) this.drop(id);
@@ -344,11 +344,11 @@ var HouseVoice = class {
         p.ready = false;
         p.relayOnly = true;
         countSignal("voice.failed");
-        p.pc ? .close();
+        p.pc ?.close();
         p.pc = null;
         p.candidates.length = 0;
         if (p.volume) p.volume.gain.value = 0;
-        p.source ? .disconnect()
+        p.source ?.disconnect()
     }
     connectPeer(id, p) {
         const pc = new window.RTCPeerConnection({
@@ -369,7 +369,7 @@ var HouseVoice = class {
             if (pc.connectionState === "failed") countSignal("voice.failed");
             if (pc.connectionState === "connected") countSignal("voice.rtc");
             if (pc.connectionState !== "connected") p.ready = false;
-            else if (p.control ? .readyState === "open") p.ready = true
+            else if (p.control ?.readyState === "open") p.ready = true
         };
         const bind = dc => {
             p.control = dc;
@@ -390,7 +390,7 @@ var HouseVoice = class {
                 el.muted = true;
                 el.playsInline = true;
                 p.el = el;
-                el.play() ? .catch(() => {});
+                el.play() ?.catch(() => {});
                 this.connectAudio(p)
             } catch {
                 this.useRelay(p)
@@ -446,16 +446,16 @@ var HouseVoice = class {
         }
     }
     updateSender(peer) {
-        const tx = peer.pc ? .getTransceivers ? .()[0];
+        const tx = peer.pc ?.getTransceivers ?.()[0];
         if (!tx) return;
-        const wanted = peer.reach > .005 ? this.stream ? .getAudioTracks()[0] ? ? null : null;
+        const wanted = peer.reach > .005 ? this.stream ?.getAudioTracks()[0] ?? null : null;
         if (tx.sender.track === wanted || peer.replacing) return;
         peer.replacing = true;
         tx.sender.replaceTrack(wanted).catch(() => {
             peer.ready = false
         }).finally(() => {
             peer.replacing = false;
-            const latest = peer.reach > .005 ? this.stream ? .getAudioTracks()[0] ? ? null : null;
+            const latest = peer.reach > .005 ? this.stream ?.getAudioTracks()[0] ?? null : null;
             if (latest !== wanted) this.updateSender(peer)
         })
     }
@@ -474,7 +474,7 @@ var HouseVoice = class {
         }
     }
     spatial(players, actors, selfId, doors, race = null, away = []) {
-        const me = actors.get(players.find(p => p.id === selfId) ? .actor);
+        const me = actors.get(players.find(p => p.id === selfId) ?.actor);
         for (const user of players) {
             const p = this.peers.get(user.id),
                 other = actors.get(user.actor);
@@ -539,13 +539,13 @@ var HouseVoice = class {
         const p = this.peers.get(id);
         if (!p) return;
         p.retired = true;
-        p.pc ? .close();
+        p.pc ?.close();
         p.pc = null;
-        p.source ? .disconnect();
-        p.filter ? .disconnect();
-        p.volume ? .disconnect();
-        p.relay ? .volume.disconnect();
-        p.relay ? .filter.disconnect();
+        p.source ?.disconnect();
+        p.filter ?.disconnect();
+        p.volume ?.disconnect();
+        p.relay ?.volume.disconnect();
+        p.relay ?.filter.disconnect();
         if (p.el) {
             p.el.pause();
             p.el.srcObject = null
@@ -556,7 +556,7 @@ var HouseVoice = class {
         this.resetMicrophone();
         this.workletReady = null;
         for (const id of [...this.peers.keys()]) this.drop(id);
-        if (this.context && this.context.state !== "closed") this.context.close() ? .catch(() => {});
+        if (this.context && this.context.state !== "closed") this.context.close() ?.catch(() => {});
         this.context = null
     }
 };
@@ -634,7 +634,7 @@ function sampleBank(context, permitted, destination) {
     function warm(mode) {
         const ctx = context();
         if (!ctx || ctx.state === "closed" || !permitted()) return false;
-        for (const key of packs[mode] ? ? ["land", "point", "glass"]) prepare(ctx, key);
+        for (const key of packs[mode] ?? ["land", "point", "glass"]) prepare(ctx, key);
         return true
     }
 
@@ -655,7 +655,7 @@ function sampleBank(context, permitted, destination) {
             source.playbackRate.value = rate;
             gain.gain.value = volume;
             stereo.pan.value = Math.max(-1, Math.min(1, pan));
-            source.connect(gain).connect(stereo).connect(destination ? .() ? ? effectsBus(ctx));
+            source.connect(gain).connect(stereo).connect(destination ?.() ?? effectsBus(ctx));
             sources.add(source);
             source.onended = () => {
                 sources.delete(source);
@@ -666,7 +666,7 @@ function sampleBank(context, permitted, destination) {
             source.start()
         }
         if (buffers.has(key)) start();
-        else pending.get(key) ? .then(start)
+        else pending.get(key) ?.then(start)
     }
 
     function ambience() {
@@ -719,12 +719,12 @@ function gameplaySamples(context, permitted, getMix = () => null) {
     }
 
     function update(s, follow, angle = 0) {
-        const v = s ? .circuit;
-        if (!v || s.kind !== "round" || s.quick ? .waiting || document.hidden || !permitted()) {
+        const v = s ?.circuit;
+        if (!v || s.kind !== "round" || s.quick ?.waiting || document.hidden || !permitted()) {
             if (token) stop();
             return
         }
-        const id = follow ? ? s.me ? .id,
+        const id = follow ?? s.me ?.id,
             b = v.bodies[id],
             next = [s.epoch, v.go, v.key, id].join("/");
         if (token !== next) {
@@ -742,10 +742,10 @@ function gameplaySamples(context, permitted, getMix = () => null) {
             body: b,
             time: v.time,
             go: s.now >= v.go,
-            pass: v.tag ? .passes,
-            crown: v.crown ? .changes
+            pass: v.tag ?.passes,
+            crown: v.crown ?.changes
         };
-        if (!before ? .go || s.now < v.go || v.time <= before.time || v.time - before.time > .6) return;
+        if (!before ?.go || s.now < v.go || v.time <= before.time || v.time - before.time > .6) return;
         const p = before.body,
             t = v.time,
             dt = t - before.time;
@@ -776,7 +776,7 @@ function gameplaySamples(context, permitted, getMix = () => null) {
             return
         }
         const mix = getMix(),
-            liveCues = mix ? .ready;
+            liveCues = mix ?.ready;
         if (v.key === "mitti") {
             if (!liveCues && (b.lap > p.lap || b.done && !p.done && !b.away)) bank.play("point", .26);
             return
