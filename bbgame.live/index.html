@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <script>
+        if (['bbgame.live', 'www.bbgame.live'].includes(location.hostname) && ['/', '/index.html'].includes(location.pathname) &&
+            !/[?&](invite|via|house)=|[?&]mode=(match|tournament)/i.test(location.search)) {
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function gtag() {
+                window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.dataLayer.push({
+                'gtm.start': Date.now(),
+                event: 'gtm.js'
+            });
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KBP5WKXJ';
+            document.head.append(tag);
+        }
+    </script>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <script src="/mobile-viewport.js" defer></script>
+    <meta name="theme-color" content="#130e12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/game-manifest.json" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/house-icon-192.png" />
+    <title>Bigg Boss 20 Game – Play Online With Friends</title>
+    <meta name="description" content="Play the Bigg Boss 20 fan game free in your browser. Pick a contestant, join a public house or invite friends to a private room for a shuffled trophy series.">
+    <link rel="canonical" href="https://bbgame.live/">
+    <link rel="icon" type="image/png" sizes="192x192" href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/house-icon-192.png">
+    <meta name="application-name" content="Bigg Boss 20 Game">
+    <meta name="robots" content="max-image-preview:large">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bigg Boss 20 Game">
+    <meta property="og:title" content="Bigg Boss 20 Game – Play Online With Friends">
+    <meta property="og:description" content="Play a five-game draw with friends. Race across glass in Stepping Stones, face the plaza in Standoff and survive Lights Out in this free browser game.">
+    <meta property="og:url" content="https://bbgame.live/">
+    <meta property="og:image" content="https://bbgame.live/assets/bigg-boss-20-game.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bigg Boss 20 Game and the gold-lit house stage">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bigg Boss 20 Game – Play Online With Friends">
+    <meta name="twitter:description" content="One house. One dream. Who’s the real Bigg Boss? Join a Quick Match or invite friends to a private room in this unofficial browser game.">
+    <meta name="twitter:image" content="https://bbgame.live/assets/bigg-boss-20-game.jpg">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [{
+                    "@type": "WebSite",
+                    "@id": "https://bbgame.live/#site",
+                    "url": "https://bbgame.live/",
+                    "name": "Bigg Boss 20 Game",
+                    "alternateName": ["Bigg Boss Game", "Big Boss Game", "BBGame"],
+                    "inLanguage": "en"
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": "https://bbgame.live/#home",
+                    "url": "https://bbgame.live/",
+                    "name": "Bigg Boss 20 Game – Play Online With Friends",
+                    "isPartOf": {
+                        "@id": "https://bbgame.live/#site"
+                    },
+                    "mainEntity": {
+                        "@id": "https://bbgame.live/#game"
+                    }
+                },
+                {
+                    "@type": "VideoGame",
+                    "@id": "https://bbgame.live/#game",
+                    "name": "Bigg Boss 20 Game",
+                    "alternateName": "Bigg Boss Game",
+                    "url": "https://bbgame.live/",
+                    "description": "An unofficial multiplayer fan game with a 3D house, public and private rooms, solo exploration and a shuffled trophy series.",
+                    "image": "https://bbgame.live/assets/bigg-boss-20-game.jpg",
+                    "gamePlatform": "Web browser",
+                    "genre": ["Party game", "Multiplayer"],
+                    "playMode": ["https://schema.org/MultiPlayer", "https://schema.org/SinglePlayer"],
+                    "isAccessibleForFree": true,
+                    "gameTip": "https://bbgame.live/how-to-play"
+                }
+            ]
+        }
+    </script>
+    <link rel="preload" as="image" href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/house-night.webp" fetchpriority="high" />
+    <link rel="preconnect" href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com" crossorigin>
+    <script>
+        function bbLocalStyles(link) {
+            link.remove();
+            document.head.insertAdjacentHTML("beforeend", ["\u003clink rel=\"stylesheet\" href=\"/fonts.css\" />", "\u003clink rel=\"stylesheet\" href=\"/style.css\" />", "\u003clink rel=\"stylesheet\" href=\"/activity-hud.css\" />", "\u003clink rel=\"stylesheet\" href=\"/closet-picker.css\" />", "\u003clink rel=\"stylesheet\" href=\"/house-life.css\">", "\u003clink rel=\"stylesheet\" href=\"/season.css\">", "\u003clink rel=\"stylesheet\" href=\"/show.css\">", "\u003clink rel=\"stylesheet\" href=\"/circuit.css\">", "\u003clink rel=\"stylesheet\" href=\"/showdown/showdown.css\">", "\u003clink rel=\"stylesheet\" href=\"/summit.css\">", "\u003clink rel=\"stylesheet\" href=\"/game-menu.css\">", "\u003clink rel=\"stylesheet\" href=\"/cast-select.css\">", "\u003clink rel=\"stylesheet\" href=\"/loading-screen.css\">", "\u003clink rel=\"stylesheet\" href=\"/quick-play.css\">", "\u003clink rel=\"stylesheet\" href=\"/title-screen.css\">", "\u003clink rel=\"stylesheet\" href=\"/night-ui.css\">", "\u003clink rel=\"stylesheet\" href=\"/friends.css\">", "\u003clink rel=\"stylesheet\" href=\"/chat.css\">", "\u003clink rel=\"stylesheet\" href=\"/name-editor.css\">", "\u003clink rel=\"stylesheet\" href=\"/leaderboard.css\">", "\u003clink rel=\"stylesheet\" href=\"/royale.css\">", "\u003clink rel=\"stylesheet\" href=\"/quick-series.css\">", "\u003clink rel=\"stylesheet\" href=\"/house-dialogue.css\">", "\u003clink rel=\"stylesheet\" href=\"/phone.css\">", "\u003clink rel=\"stylesheet\" href=\"/microphone.css\">", "\u003clink rel=\"stylesheet\" href=\"/showdown/film.css\">", "\u003clink rel=\"stylesheet\" href=\"/phone-house.css\" media=\"(pointer:coarse)\">"])
+        }
+    </script>
+    <link rel="stylesheet" href="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/screen-88dbbec2821bf3.css" crossorigin="anonymous" onerror="bbLocalStyles(this)">
+
+
+
+    <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/", "/assets/house/ambient.js": "/assets/house/ambient.js?tour=1", "/assets/house/architecturalMillwork.js": "/assets/house/architecturalMillwork.js?tour=1",
+        "/assets/house/architecture.js": "/assets/house/architecture.js?tour=1", "/assets/house/architectureArt.js": "/assets/house/architectureArt.js?tour=1", "/assets/house/architectureShell.js": "/assets/house/architectureShell.js?tour=1", "/assets/house/confession.js":
+        "/assets/house/confession.js?tour=1", "/assets/house/foodTruck.js": "/assets/house/foodTruck.js?tour=1", "/assets/house/lighting.js": "/assets/house/lighting.js?tour=1", "/assets/house/livingDining.js": "/assets/house/livingDining.js?tour=1",
+        "/assets/house/livingForms.js": "/assets/house/livingForms.js?tour=1", "/assets/house/lounge.js": "/assets/house/lounge.js?tour=1", "/assets/house/portraitRoom.js": "/assets/house/portraitRoom.js?tour=1", "/assets/house/ringmaster.js": "/assets/house/ringmaster.js?tour=1",
+        "/assets/house/scenery.js": "/assets/house/scenery.js?tour=1", "/assets/house/scenicReliefs.js": "/assets/house/scenicReliefs.js?tour=1", "/assets/house/sectional.js": "/assets/house/sectional.js?tour=1", "/assets/house/setRooms.js": "/assets/house/setRooms.js?tour=1",
+        "/assets/house/sharkPool.js": "/assets/house/sharkPool.js?tour=1", "/assets/house/surfaceArt.js": "/assets/house/surfaceArt.js?tour=1", "/assets/house/teaGarden.js": "/assets/house/teaGarden.js?tour=1", "/assets/house/wonderland.js": "/assets/house/wonderland.js?tour=1",
+        "/play.js": "/play.js?tour=1", "/avatars.js": "/avatars.js?tour=1", "/layout.js": "/layout.js?tour=1", "/house.js": "/house.js?tour=1", "/tour-views.js": "/tour-views.js?tour=1" } }
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <script>
+        const bootParams = new URLSearchParams(location.search);
+        if (bootParams.get('mode') === 'roam' || (location.pathname.replace(/\/$/, '') === '/mini-game' && bootParams.has('game'))) {
+            document.documentElement.classList.add('entering-game');
+            if (bootParams.has('game')) document.documentElement.classList.add('entering-practice');
+        }
+    </script>
+
+
+
+
+
+
+</head>
+
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <symbol id="community-discord" viewBox="0 0 24 24"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.94-1.53c-.21.38-.46.88-.63 1.28a18.4 18.4 0 0 0-5.48 0 14 14 0 0 0-.64-1.28 20 20 0 0 0-4.95 1.54C.55 9.03-.3 13.57.13 18.05a20.1 20.1 0 0 0 6.06 3.07c.49-.67.92-1.38 1.3-2.13-.72-.27-1.4-.6-2.05-.98l.5-.39c3.94 1.8 8.2 1.8 12.1 0l.5.39c-.65.38-1.34.71-2.05.98.38.75.81 1.46 1.3 2.13a20 20 0 0 0 6.07-3.08c.5-5.2-.85-9.7-3.54-13.67ZM8.03 15.33c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.2 0 2.17 1.1 2.15 2.42 0 1.33-.95 2.42-2.15 2.42Zm7.94 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.2 0 2.17 1.1 2.15 2.42 0 1.33-.95 2.42-2.15 2.42Z"/></symbol>
+      <symbol id="community-x" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933ZM17.61 20.644h2.039L6.487 3.24H4.299L17.61 20.644Z" fill-rule="evenodd"/></symbol>
+    </svg>
+    <div id="stage"></div>
+    <header id="mast">
+        <div class="brand">
+            <span class="eye"><i></i></span><span>BIGG BOSS <b>20</b></span>
+        </div>
+        <button id="guide" class="guide" aria-haspopup="dialog"><span class="settings-gear" aria-hidden="true">⚙︎</span> Settings</button>
+    </header>
+    <main id="entry" class="title-screen" aria-label="Bigg Boss 20 game home">
+        <div class="home-bar">
+            <button type="button" class="player-badge" id="home-profile" aria-label="Sign in" aria-haspopup="dialog">
+          <img onerror="this.onerror=null;this.src=this.src.split('d15dbc2d88aa').pop()" src="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/cast/scout-quick-match.jpg" width="50" height="50" alt="" id="home-avatar">
+          <span><b id="home-name">Sign in</b><span id="home-handle">Guest player</span></span>
+        </button>
+            <nav class="home-tabs" data-menu-nav aria-label="Main navigation">
+                <button aria-current="page" id="home-tab"><i data-icon="house"></i>Home</button>
+                <button id="home-friends" aria-haspopup="dialog"><i data-icon="users-three"></i>Friends<span id="friend-count" hidden></span></button>
+                <button id="home-chat" aria-haspopup="dialog"><i class="chat-icon" aria-hidden="true"></i>Chat</button>
+                <button id="home-leaders" aria-haspopup="dialog"><i data-icon="trophy"></i>Leaderboard</button>
+                <button id="home-highlights"><i data-icon="film-slate"></i>Highlights</button>
+            </nav>
+            <div class="home-tools" data-menu-nav>
+                <button class="wallet" data-preview="wallet" aria-label="Coins"><i class="coin"></i>0<i data-icon="plus"></i></button>
+                <button class="wallet" data-preview="wallet" aria-label="Gems"><i class="gem"></i>0<i data-icon="plus"></i></button>
+                <button id="home-notices" aria-label="Notifications" data-preview="news"><i data-icon="bell"></i></button>
+                <button id="home-options" aria-label="Settings" title="Settings" aria-haspopup="dialog"><i data-icon="gear"></i></button>
+            </div>
+        </div>
+        <section class="home-main" aria-label="Play">
+            <div class="home-panel">
+                <h1><img class="home-logo" fetchpriority="high" onerror="this.onerror=null;this.src=this.src.split('d15dbc2d88aa').pop()" src="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/assets/title/wordmark.webp" width="1254"
+                        height="1254" alt="Bigg Boss 20 The Game"></h1>
+                <p>One house. One dream. <strong>Who’s the real Bigg Boss?</strong></p>
+                <nav class="home-actions" data-menu-nav data-menu-rows aria-label="Play options">
+                    <button id="browse" disabled title="Browse public rooms"><i data-icon="play-fill"></i>Play now</button>
+                    <button id="quick-play" disabled><i data-icon="lightning-fill"></i>Quick match</button>
+                    <button id="create" disabled><i data-icon="users-three-fill"></i>Custom room</button>
+                    <button id="join" disabled><i data-icon="hash"></i>Join with code</button>
+                </nav>
+            </div>
+            <dialog id="creator-invite" aria-labelledby="creator-heading" aria-describedby="creator-handle" data-menu-nav>
+                <span class="creator-icon" aria-hidden="true"><i data-icon="instagram-logo"></i></span>
+                <div class="creator-intro">
+                    <strong id="creator-heading" tabindex="-1" autofocus>Support the creator</strong>
+                    <span id="creator-handle"></span>
+                </div>
+                <button type="button" id="creator-close" aria-label="Close"><i data-icon="x" aria-hidden="true"></i></button>
+                <div id="creator-actions">
+                    <a id="creator-follow" target="_blank" rel="noopener noreferrer" aria-label="Follow on Instagram (opens in a new tab)">
+              <span>Follow on Instagram</span>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>
+            </a>
+                    <a id="creator-upi" href="upi://pay?pa=dhruvmarathe18@ybl&amp;pn=DHRUV%20VINOD%20MARATHE&amp;cu=INR" rel="noreferrer" aria-controls="creator-payment">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.9 13A5.8 5.8 0 0 1 12 4.7 5.8 5.8 0 0 1 20.1 13Z"/></svg>
+              Support via UPI
+            </a>
+                </div>
+                <div id="creator-payment" hidden>
+                    <button type="button" id="creator-back" aria-label="Back to support options">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            </button>
+                    <strong id="creator-pay-heading" tabindex="-1">Support via UPI</strong>
+                    <span id="creator-tip">Scan with a UPI app and choose your amount.</span>
+                    <img id="creator-qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ4AAAEOAQAAAABQysQIAAACIUlEQVR42u2aMY7bQAxF3+wIcDm6QY5C32yvxj3KHiAAVQag8VNQ1iZVilRMPJUhsxDxyc/PPxriD+fxxh/PK+QV8n+HIFUnmeQKYzkwwxQAU8qGGU1JYbmUwBJYLp9h9Vd2hPEYG2zHuIXpcwAzAMa4N6y67fo1v++PnceOYGD/QqstKWzKt2NUE/VlhuqjKQdLLLEpV+c+eowxdjjeZ3ALbgHH+8bHGKMpRnVmMAuUwuh5WrJ3AKYgl3JJctbzYc+MWM7Sc9QCXE3UNKNztkIWKOuswGysGXzKC5HqI4UlJDbb9lG9vKKoW4AuoujKdc5ySTVbS7J2xsgUNgPF2VZTLrnksyvXiXXyw1Txns+wXF2r7hLbJYSmxPJroWjKdbn8LDz5DBRW7N13Hs1nH82v1c+L7prusCwpmEFCLr+EUNOMEhQkSJ6cszUxlredRy4pMdbJCSX2Gqugqrel3wYu1jOjtxKoj2+Cj8Q2GDtb8flSW7/O8ll+hUsRRbbdj6rkFORylpeiAyul11TX/UJ0VgDVQtHVgVw+5aWFbqevZRvcgmzqbgUK4/S1dJl1zfejUyFIfgmJvpqhyuz0HmtX0qn0Wt9NlEYtxivboa8KmsEMq2W8YKpbJNpuE5VRlVkun3HK1zLxGmO0PJcn9uUzhLWdRzrduc87wDHyuG/X3VLbu4ntuI+dWzDDHjs/dh77R8OMxusLjVfIK+SvQ34Cg2p9j/guj5QAAAAASUVORK5CYII="
+                        width="180" height="180" alt="Creator’s UPI QR code">
+                    <span id="creator-payee"></span>
+                    <div class="creator-copy-row">
+                        <span id="creator-id"></span>
+                        <button type="button" id="creator-copy" aria-label="Copy UPI ID" aria-live="polite">Copy</button>
+                    </div>
+                    <a id="creator-gpay" rel="noreferrer" hidden>Open Google Pay</a>
+                </div>
+            </dialog>
+        </section>
+        <section class="home-deck" aria-label="House activities">
+            <button class="deck-arrow" id="deck-prev" aria-label="Previous activity"><i data-icon="caret-left"></i></button>
+            <nav class="home-tiles" aria-label="Activities" data-menu-nav>
+                <a class="home-tile is-selected" data-tile="ascent" href="/ascent"><strong>Chained Together</strong><small>Mumbai · 1–10 climbers</small></a>
+                <a class="home-tile" data-tile="hot-seat" href="/?mode=roam&amp;view=garden-buzzer"><strong>Garden buzzer</strong><small>Start a trophy series</small></a>
+                <a class="home-tile" data-tile="sim" id="free-roam" href="/?mode=roam" title="Explore solo"><strong>House sim</strong><small>Explore solo</small></a>
+                <button class="home-tile" data-tile="games" data-preview="games"><strong>Mini games</strong><small>Explore the games</small></button>
+            </nav>
+            <button class="deck-arrow" id="deck-next" aria-label="Next activity"><i data-icon="caret-right"></i></button>
+        </section>
+        <footer>
+            <button id="home-online" title="Browse public rooms"><i data-icon="users-three-fill"></i><span>Public rooms</span></button>
+            <small class="home-disclaimer">Unofficial fan game</small>
+            <nav class="home-social" aria-label="Game links" data-menu-nav>
+                <a href="/how-to-play" aria-label="How to play" title="How to play"><i data-icon="info"></i></a>
+                <a href="https://discord.gg/2PNCtzXqSR" target="_blank" rel="noopener noreferrer" aria-label="Join Discord" title="Join Discord"><i data-icon="discord-logo"></i></a>
+                <a id="home-instagram" href="https://www.instagram.com/dhruvmarathe/" target="_blank" rel="noopener noreferrer" aria-label="Follow on Instagram" title="Follow on Instagram"><i data-icon="instagram-logo"></i></a>
+                <a href="https://x.com/DatorQue58013" target="_blank" rel="noopener noreferrer" aria-label="Follow on X" title="Follow on X"><i data-icon="x-logo"></i></a>
+                <button type="button" id="title-fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><i data-icon="corners-out"></i></button>
+            </nav>
+        </footer>
+    </main>
+    <section id="lobby" class="sheet" hidden>
+        <div class="sheethead">
+            <div>
+                <div class="kicker"><span id="room-visibility"></span> <span id="room-code"></span></div>
+                <h2 id="draft-title">House lobby</h2>
+            </div>
+            <button id="lobby-room-menu" class="secondary compact" aria-haspopup="dialog" hidden>Room menu <span id="lobby-player-count"></span></button>
+            <button id="copy" class="secondary compact">Invite friends</button>
+        </div>
+        <div class="lobbybody">
+            <div class="castcol">
+                <div class="sectionhead">
+                    <h3>Choose your contestant</h3>
+                    <span id="clock"></span>
+                </div>
+                <p id="draft-help" class="small"></p>
+                <div id="cast-list" role="group" aria-label="Housemates" data-menu-nav></div>
+            </div>
+            <aside>
+                <h3>Housemates</h3>
+                <div id="members"></div>
+                <div id="rankwrap">
+                    <h3>Your picks</h3>
+                    <ol id="rank"></ol>
+                </div>
+                <label id="ai-option"><input id="allow-ai" type="checkbox" checked> AI contestants <small>Fill empty seats to eight</small></label>
+                <div id="cast-preview" hidden><img id="cast-portrait" alt="">
+                    <div class="cast-copy"><strong id="cast-name"></strong><small id="cast-role"></small></div>
+                </div>
+                <p id="draft-kit" class="small"></p>
+                <button id="enter-cast" class="primary wide" type="button" hidden disabled>Enter house</button>
+                <button id="start" class="primary wide" hidden>Start selection</button>
+            </aside>
+        </div>
+        <div class="lobbyfoot">
+            <button id="leave-lobby" class="textbtn">Leave house</button>
+            <span class="cast-keys" hidden><kbd>←</kbd><kbd>→</kbd> Browse <kbd>Enter</kbd> Play <kbd>Esc</kbd> Room menu</span>
+        </div>
+    </section>
+    <section id="scene-wait" aria-labelledby="load-title" hidden>
+        <div class="load-wordmark" aria-label="Bigg Boss 20"><span class="eye" aria-hidden="true"><i></i></span> BIGG BOSS <b>20</b></div>
+        <div class="load-destination">
+            <p id="load-mode"></p>
+            <h1 id="load-title">Loading</h1>
+            <div id="load-brief" hidden><b></b>
+                <p></p>
+            </div>
+            <div id="load-ranks" hidden></div>
+        </div>
+        <div class="load-console">
+            <div class="load-line"><span id="load-stage" role="status">Opening session</span><span id="load-count"></span></div>
+            <progress id="load-bar" max="100" value="0" aria-label="Loading progress"></progress>
+            <div id="load-detail"></div>
+            <div id="load-actions" hidden><button id="load-retry" type="button" class="primary">Try again</button><a id="load-return" href="/">Return to title</a></div>
+        </div>
+    </section>
+    <div id="quick-return" role="status" hidden>Returning to menu…</div>
+    <dialog id="cast-consent" aria-labelledby="cast-who" aria-describedby="cast-terms cast-audience">
+        <button type="button" id="cast-cancel" aria-label="Cancel">×</button>
+        <small>HOUSE VOICE &nbsp; / &nbsp; AI</small>
+        <h2 id="cast-who" autofocus tabindex="-1">Talk to a housemate</h2>
+        <p id="cast-terms">Your mic stays on during this chat. Cloud AI processes your speech for replies. No gameplay or voice clips are saved.</p>
+        <p id="cast-audience"></p>
+        <a id="cast-learn" href="/highlights/about" target="_blank" rel="noopener noreferrer" aria-label="Learn more about AI voice (opens in a new tab)">How voice works</a>
+        <button type="button" id="cast-connect">Use microphone</button>
+        <button type="button" id="cast-script">Use scripted replies</button>
+    </dialog>
+    <div id="playarea" hidden>
+        <aside id="cast-live" hidden aria-label="Live AI conversation">
+            <div class="cast-strip">
+                <div class="cast-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <div><strong id="cast-voice-name"></strong> <small id="cast-source">AI</small>
+                    <div class="cast-state"><span id="cast-mic" hidden>Mic on</span><span id="cast-status" role="status"></span></div>
+                </div>
+                <button type="button" id="cast-leave"><kbd id="cast-key">E</kbd> Leave</button>
+            </div>
+        </aside>
+        <aside id="cast-nearby" role="status" aria-label="Nearby conversation" hidden><small></small><strong></strong></aside>
+        <div id="viewport" tabindex="0" aria-label="3D house"></div>
+        <div id="fullscreen-invite" role="group" aria-label="Fullscreen" hidden>
+            <button type="button" data-enter>Play fullscreen</button><button type="button" data-dismiss aria-label="Dismiss fullscreen suggestion">×</button>
+        </div>
+        <div class="hud tl">
+            <strong id="location">Living room</strong><small id="who"></small>
+            <progress id="health" max="100" value="100" aria-label="Health" title="Health"></progress>
+        </div>
+        <div class="hud tr">
+            <time id="world-time" aria-label="In-game time" hidden><i aria-hidden="true"></i><span></span></time>
+            <button id="game-menu" type="button" class="hudbtn" aria-label="Settings" aria-haspopup="dialog" aria-keyshortcuts="Escape"><span class="settings-gear" aria-hidden="true">&#9881;&#65038;</span><span class="pause-label">Settings</span><kbd aria-hidden="true">Esc</kbd></button>
+            <button id="house-games" class="hudbtn" hidden>Minigames</button>
+            <a id="exit-roam" class="hudbtn" href="/" hidden>Back to lobby</a>
+            <button id="people" class="hudbtn" aria-label="Housemates">Housemates</button
+        ><button id="hud-guide" class="hudbtn" aria-label="Settings" aria-haspopup="dialog" title="Settings"><span class="settings-gear" aria-hidden="true">⚙︎</span></button>
+        </div>
+        <aside id="garden-call" hidden aria-label="Garden buzzer"><span></span><time></time></aside>
+        <div id="house-clock" hidden><strong id="house-day"></strong><span id="house-phase"></span><time id="house-time"></time></div>
+        <section id="season-hud" aria-label="Season" hidden>
+            <header><b id="season-day"></b><time id="season-clock"></time></header>
+            <h2 id="season-title"></h2>
+            <p id="season-objective"></p>
+            <div id="season-where"></div>
+            <div id="season-clue"></div><small id="season-meter-label"></small>
+            <div id="season-meter" hidden><i id="season-needle"></i></div>
+            <button id="season-do" hidden></button>
+            <div id="season-symbols" hidden><button data-index="0">1 Ring</button><button data-index="1">2 Star</button><button data-index="2">3 Key</button><button data-index="3">4 Eye</button></div>
+            <small id="season-score"></small><small id="season-risk"></small>
+            <div class="season-row"><button id="season-board">House board</button><button id="season-power"></button></div>
+            <small id="season-twist"></small><small id="season-bulletin"></small><small id="season-feedback" role="status"></small><small id="season-message"></small>
+        </section>
+        <div id="house-commands">
+            <div id="actionbar" role="group" aria-label="Nearby actions">
+                <button id="interact" type="button" class="hudbtn" hidden>
+            <span class="action-copy"><span id="interact-context"></span><span id="interact-label">Interact</span></span>
+            <kbd id="interact-key" aria-hidden="true">E</kbd>
+          </button>
+                <button class="hudbtn" type="button" id="greet" aria-controls="greeting-strip" aria-expanded="false" hidden>Greet <kbd id="greet-key">H</kbd></button>
+                <button class="hudbtn" type="button" id="spar" hidden><span id="spar-label">Spar</span> <kbd id="spar-key">F</kbd></button>
+                <button class="hudbtn" type="button" id="spar-guard" hidden><span id="guard-label">Guard</span> <kbd id="guard-key">R</kbd></button>
+                <button id="speak" type="button" class="hudbtn">Hold to talk <kbd>B</kbd></button>
+            </div>
+            <div id="actor-controls">
+                <button class="hudbtn touch-gait" id="jump-action" type="button">Jump</button>
+                <button class="hudbtn touch-gait" id="run-toggle" aria-pressed="false">Run</button>
+                <button class="hudbtn touch-gait" id="crouch-toggle" aria-pressed="false">Crouch</button>
+                <button class="hudbtn" id="expression-menu" aria-haspopup="dialog">Expression</button>
+            </div>
+        </div>
+        <button id="house-map" aria-label="Expand house map" aria-expanded="false"><canvas aria-hidden="true"></canvas></button>
+        <div id="dialogue-hud">
+            <div id="greeting-strip" role="group" aria-label="Housemate interaction" hidden>
+                <span id="greeting-who" role="status"></span>
+                <button type="button" id="gesture-one"></button>
+                <button type="button" id="gesture-two"></button>
+            </div>
+            <div id="house-caption" role="status" aria-live="polite" aria-atomic="true" hidden><strong id="caption-who"></strong> <span id="caption-line"></span> <a id="caption-reference" target="_blank" rel="noopener" hidden>Source</a></div>
+            <div id="reply-strip" role="group" aria-label="Replies" hidden>
+                <div id="reply-choices">
+                    <button type="button" data-line="listen" data-choice="1"><kbd aria-hidden="true">1</kbd>Listen</button>
+                    <button type="button" data-line="challenge" data-choice="2"><kbd aria-hidden="true">2</kbd>Provoke</button>
+                    <button type="button" data-line="pass" data-choice="3"><kbd aria-hidden="true">3</kbd>Leave</button>
+                    <button type="button" data-line="help" data-choice="1" hidden><kbd aria-hidden="true">1</kbd>Team up</button>
+                    <button type="button" data-line="quote" data-choice="2" hidden><kbd aria-hidden="true">2</kbd>Ask around</button>
+                    <button type="button" data-line="nomination" data-choice="3" hidden><kbd aria-hidden="true">3</kbd>Nominations</button>
+                </div>
+                <button type="button" id="reply-more" aria-label="More replies" aria-controls="reply-choices" aria-expanded="false" data-choice="4"><kbd aria-hidden="true">4</kbd><span id="reply-page-label">More</span></button>
+            </div>
+        </div>
+        <div id="stick" aria-label="Movement joystick"><i></i></div>
+        <div id="talking"></div>
+    </div>
+    <dialog id="house-results" aria-labelledby="house-result-title">
+        <h2 id="house-result-title">Results</h2>
+        <ol id="house-result-list"></ol>
+        <p>Returning everyone to the house…</p>
+    </dialog>
+    <dialog id="season-sheet" aria-labelledby="season-board-heading">
+        <header>
+            <div><small id="season-board-line"></small>
+                <h2 id="season-board-heading">House board</h2>
+            </div><button id="season-close" aria-label="Close board">×</button></header>
+        <p id="season-private"></p>
+        <p id="season-receipt"></p>
+        <p id="season-evidence"></p>
+        <p id="season-inbox"></p>
+        <div class="season-row"><select id="season-target" aria-label="Contestant"></select><select id="season-second" aria-label="Second contestant"></select><button id="season-nominate">Nominate</button><button id="season-assign">Swap teams</button></div>
+        <div class="season-row"><button id="season-use">Ability</button><small id="season-kit"></small></div>
+        <div id="season-quick" class="season-row"><button data-msg="deal">Offer deal</button><button data-msg="claim">Show receipt</button><button data-msg="challenge">Challenge claim</button><button data-msg="clue">Send clue</button></div>
+        <div id="season-poll" class="season-row" hidden><button></button><button></button></div>
+        <p id="season-open-votes"></p>
+        <h3 id="season-table-title">Danger board</h3><small id="season-scoring"></small>
+        <ol id="season-standings"></ol>
+        <select id="season-camera" aria-label="Follow contestant" hidden></select><button id="season-rematch" class="primary" hidden>Play another season</button>
+    </dialog>
+    <dialog id="dialog">
+        <div id="dialog-inner"></div>
+        <button id="close" class="close" aria-label="Close">×</button>
+    </dialog>
+    <template id="room-menu-template">
+      <div class="room-menu-head">
+        <span class="room-access"></span>
+        <div class="room-title"><h2></h2><button type="button" class="room-rename name-edit" aria-label="Rename room" title="Rename room" hidden></button></div>
+        <div class="room-share">
+          <label>Room code <input class="room-share-code" readonly spellcheck="false"></label>
+          <button type="button" class="secondary compact" data-copy="code">Copy code</button>
+          <button type="button" class="secondary compact" data-copy="link">Copy invite link</button>
+        </div>
+        <div class="room-share-feedback" role="status"></div>
+        <input class="room-share-fallback" aria-label="Invite link to copy" readonly hidden>
+      </div>
+      <div class="room-menu-body">
+        <div class="room-menu-actions">
+          <div class="menu-list" data-menu-nav></div>
+          <nav class="community-links" aria-label="Game community" data-menu-nav>
+            <a href="https://discord.gg/2PNCtzXqSR" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#community-discord"/></svg>Join Discord</a>
+            <a href="https://x.com/DatorQue58013" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" aria-hidden="true" focusable="false"><use href="#community-x"/></svg>Follow on X</a>
+          </nav>
+        </div>
+        <section class="room-roster" aria-label="Housemates" tabindex="0">
+          <h3>Players <span class="player-count"></span></h3>
+          <ul class="room-players"></ul>
+          <h3>AI contestants <span class="ai-count"></span></h3>
+          <ul class="room-ai"></ul>
+        </section>
+      </div>
+    </template>
+    <div role="status" aria-live="polite" id="toast" hidden></div>
+    <script type="module" crossorigin="anonymous" src="https://bb20-static-951631113412-aps1.s3.ap-south-1.amazonaws.com/v/d15dbc2d88aa/app-T3SRCBBQ.js" onerror="const s=document.createElement(&quot;script&quot;);s.type=&quot;module&quot;;s.src=&quot;/app.js&quot;;document.body.append(s)"></script>
+</body>
+
+</html>

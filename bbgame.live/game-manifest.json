@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Bigg Boss 20 Game",
+  "short_name": "BB20 Game",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#130e12",
+  "theme_color": "#130e12",
+  "icons": [
+    {"src": "/assets/house-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/house-icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
